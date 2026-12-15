@@ -1,4 +1,3 @@
-import { PlanNavigation } from '../../src/planning/PlanNavigation';
 import { GuidedPlanner } from '../../src/planning/GuidedPlanner';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -17,10 +16,10 @@ import { PlanPreview } from '../../src/planning/PlanPreview';
 import { useTaskCompletion } from '../../src/planning/useTaskCompletion';
 import { QuickAdd } from '../../src/planning/QuickAdd';
 import { TaskListSkeleton } from '../../src/components/Skeleton';
-import { Section, Segmented } from '../../src/components/design';
+import { Chip, Section, Segmented } from '../../src/components/design';
 
 function TasksContent() {
- const { wedding, spaces, ceremonies } = useWedding(); const { session } = useAuth();
+ const { spaces, ceremonies } = useWedding(); const { session } = useAuth();
  const { tasks, loading, error, reload, service, patchTask } = usePlanning();
  const { toggle } = useTaskCompletion({ tasks, service, reload, patchTask });
  const params = useLocalSearchParams<{ plan?: string; task?: string }>();
@@ -38,9 +37,9 @@ function TasksContent() {
  function done() { router.setParams({ plan: '', task: '' }); setMode('list'); setEditing(null); void reload(); }
  const tools = <>
   {spaces.some((s) => s.can_edit) ? <>
-     <Button secondary={tasks.length > 0} title="Generate my guided timeline" onPress={() => setMode('guided')} />
-     <Button secondary title="Add a custom task" onPress={() => setMode('new')} />
-     <Button secondary title={options ? "Hide template options" : "More planning options"} onPress={() => setOptions(!options)} />
+     <Button secondary={tasks.length > 0} title={tasks.length ? 'Regenerate suggested plan' : 'Get my suggested plan'} onPress={() => setMode('guided')} />
+     <Button secondary title="Add a task with full details" onPress={() => setMode('new')} />
+     <Button secondary title={options ? "Hide template editor" : "Pick tasks from a template instead"} onPress={() => setOptions(!options)} />
      {options ? <><Choice label="Manual starter-plan destination" value={workspace} options={spaces.filter((s) => s.can_edit).map((s) => ({ value: s.id, label: s.name }))} onChange={setWorkspace} />
      <Button secondary title="Use the manual template editor" disabled={!workspace} onPress={() => setMode('plan')} /></> : null}
     </> : <Notice>You have view-only access.</Notice>}
@@ -49,30 +48,28 @@ function TasksContent() {
   {loading ? <TaskListSkeleton label="Loading your task plan" /> : error ? <Notice error>{error}</Notice> : service ? <>
    {mode === 'new' || activeEditing ? <TaskForm key={activeEditing?.id ?? 'new'} task={activeEditing ?? undefined} service={service} onDone={done} />
     : mode === 'guided' ? <GuidedPlanner tasks={tasks} service={service} onDone={done} /> : mode === 'plan' ? <PlanPreview workspace={workspace} tasks={tasks} service={service} onDone={done} /> : <>
-    {!tasks.length ? <Card><Body>Your wedding is saved. Now build your plan.</Body><Body>Generate a sequenced proposal from your wedding details, then accept it in one review.</Body></Card> : <Body>{tasks.filter((t) => t.status === 'completed').length} completed · {tasks.filter(activeTask).length} active visible tasks</Body>}
-    {!tasks.length ? tools : null}
+    {!tasks.length ? <><Card><Body>You have no tasks yet. The quickest start is a suggested plan: Wedflow proposes tasks and deadlines from your wedding details, and you choose which to keep.</Body></Card>{tools}</> : <Body>{tasks.filter((t) => t.status === 'completed').length} done · {tasks.filter(activeTask).length} to do</Body>}
+    {tasks.length ? <>
     <Segmented label="Show tasks" value={['active','mine','overdue','completed'].includes(filter) ? filter : ''} onChange={setFilter}
      options={[{ value: 'active', label: 'Active' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }, { value: 'completed', label: 'Done' }]} />
-    <Field label="Search your visible tasks" value={query} onChangeText={setQuery} />
-    <Button secondary title={filters ? "Hide more filters" : "More filters"} onPress={() => setFilters(!filters)} />
+    <Field label="Search tasks" value={query} onChangeText={setQuery} placeholder="Try “venue” or “photographer”" />
+    <View style={{ flexDirection: 'row' }}><Chip icon="options-outline" selected={filters} title="Filter by category or ceremony" onPress={() => setFilters(!filters)} /></View>
     {filters ? <><Choice label="Show tasks" value={filter} options={[{ value: 'active', label: 'Active' }, { value: 'mine', label: 'Assigned to me' }, { value: 'overdue', label: 'Overdue' }, { value: 'all', label: 'All, including archived' }, ...statuses.map((s) => ({ value: s, label: labelStatus(s) }))]} onChange={setFilter} />
     <Choice label="Category filter" value={category} options={[{ value: 'all', label: 'All categories' }, ...Array.from(new Set(tasks.map((t) => t.category))).sort().map((c) => ({ value: c, label: c }))]} onChange={setCategory} />
     {ceremonies.length ? <Choice label="Ceremony filter" value={ceremony} options={[{ value: 'all', label: 'All ceremonies' }, ...ceremonies.map((c) => ({ value: c.id, label: c.title }))]} onChange={setCeremony} /> : null}</> : null}
     {!filtered.length ? <Notice>No tasks match this view.</Notice> : <View style={{ gap: 8 }}>{filtered.map((task) => <TaskCard key={task.id} task={task} service={service} today={today} onToggle={toggle} initiallyOpen={task.id === params.task} onEdit={() => setEditing(task)} />)}</View>}
-    {tasks.length ? <><Section title="Planning tools" />{tools}</> : null}
+    <Section title="More ways to add tasks" />{tools}
+    </> : null}
     <QuickAdd service={service} onAdded={() => { void reload(); }} />
-    <Notice>Recurring schedules, dependency automation and reminders are still being developed. This plan currently saves individually managed tasks.</Notice>
    </>}
   </> : null}
-  <Button secondary title="Refresh tasks" onPress={() => { void reload(); }} disabled={loading} />
-  <Body>Wedding: {wedding?.title}</Body>
   <View style={{ height: 64 }} />
  </>;
 }
 export default function Tasks() {
  const { wedding, loading, error, reload } = useWedding();
  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
- return <Screen wide><PlanNavigation current="tasks"/><Heading compact title="Your wedding plan." subtitle="A clear owner, an editable date, and progress you can follow." />
+ return <Screen wide><Heading compact title="Tasks" subtitle="Everything that needs doing, who is doing it, and by when. Tick a task when it is done." />
   {loading ? <TaskListSkeleton label="Loading wedding" /> : error ? <Notice error>{error}</Notice> : wedding ? <TasksContent key={wedding.id} /> : <Notice>Create or join a wedding in Home first.</Notice>}
  </Screen>;
 }

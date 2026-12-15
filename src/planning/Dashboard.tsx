@@ -9,6 +9,8 @@ import { CountdownRing } from './CountdownRing';
 import { CheckCircle } from './CheckCircle';
 import { useTaskCompletion } from './useTaskCompletion';
 import { QuickAdd } from './QuickAdd';
+import { SetupGuide, setupSteps } from './SetupGuide';
+import { useAuth } from '../auth/AuthProvider';
 import { colors, fonts } from '../theme/tokens';
 import { useWedding } from '../wedding/WeddingProvider';
 import { indianDate, parseIndianDate, todayIndia } from '../wedding/validation';
@@ -17,7 +19,7 @@ import { activeTask } from './templates';
 import { daysBetween, needsAttention } from './generator';
 
 export function Dashboard() {
- const { wedding, ceremonies, spaces } = useWedding();
+ const { wedding, ceremonies, spaces, members, invitations } = useWedding(); const { session } = useAuth();
  const { tasks, loading, error, reload, service, patchTask } = usePlanning();
  const { toggle } = useTaskCompletion({ tasks, service, reload, patchTask });
  const [today,setToday] = useState(() => parseIndianDate(todayIndia())!);
@@ -33,17 +35,22 @@ export function Dashboard() {
  const ranked = [...attention.map(a=>a.task),...upcoming.filter(t=>!attention.some(a=>a.task.id===t.id))].slice(0,3);
  const priorities = frozen ? frozen.map(id => tasks.find(t => t.id === id)).filter((t): t is NonNullable<typeof t> => !!t) : ranked;
  const events = ceremonies.filter(c=>c.end_date>=today).slice(0,3);
+ const others = new Set(members.filter(m => m.user_id !== session?.user.id).map(m => m.user_id)).size + invitations.filter(i => !i.revoked_at).length;
+ const steps = setupSteps({ tasks: tasks.length, ceremonies: ceremonies.length, people: others, canInvite: spaces.some(s => s.can_manage || s.bootstrap) });
+ const guiding = steps.some(s => !s.done);
  const todayKey = todayIndia().split('/').reverse().join('-');
  return <>
   {loading ? <DashboardSkeleton /> : error ? <Notice error>{error}</Notice> : <>
    <View style={d.hero}>
     <CountdownRing days={days} progress={retained.length ? completed/retained.length : 0} />
     <View style={{flex:1,gap:6}}>
-     <Text style={d.heroMeta}>{indianDate(wedding.main_date)}{wedding.city ? ` · ${wedding.city}` : ''}</Text>
+     <Text style={d.heroMeta}>{wedding.title} · {indianDate(wedding.main_date)}{wedding.city ? ` · ${wedding.city}` : ''}</Text>
      <Text style={d.heroTitle}>{retained.length ? `${completed} of ${retained.length} tasks done` : 'Your plan starts here'}</Text>
      {attention.length ? <Text style={d.heroMeta}>{attention.length} need{attention.length === 1 ? 's' : ''} attention</Text> : null}
     </View>
    </View>
+   <SetupGuide steps={steps} weddingId={wedding.id} />
+   {!tasks.length && guiding ? null : <>
    <Section title={priorities.length ? 'Your next small steps' : 'A little breathing room'} detail={attention.length ? `${attention.length} need attention` : undefined}/>
    {!tasks.length ? <Card><Ionicons name="sparkles-outline" color={colors.primary} size={26}/><Text style={d.title}>A plan that starts with you.</Text><Body>Share a few details. Review your suggested tasks and dates before saving.</Body></Card> : !priorities.length ? <Card><Body>No active tasks need your attention. You can review completed work in your plan.</Body></Card> : <View style={{gap:8}}>{priorities.map(task => {
     const issue=attention.find(a=>a.task.id===task.id); const done = task.status === 'completed';
@@ -61,7 +68,8 @@ export function Dashboard() {
      </Pressable>
     </View>;
    })}</View>}
-   <Button title={tasks.length ? 'Open my plan' : 'Create my guided plan'} onPress={()=>router.push(tasks.length ? '/tasks' : {pathname:'/tasks',params:{plan:'generate'}})}/>
+   <Button secondary title={tasks.length ? 'See all tasks' : 'Create my guided plan'} onPress={()=>router.push(tasks.length ? '/tasks' : {pathname:'/tasks',params:{plan:'generate'}})}/>
+   </>}
    <Section title="Ceremonies" detail={events.length ? undefined : 'None upcoming'}/>
    {events.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingBottom:4}}>
     {events.map((c,i)=>{ const open = tasks.filter(t => t.status !== 'completed' && t.task_ceremonies.some(l => l.ceremony_id === c.id) && !['cancelled','archived'].includes(t.status)).length;
@@ -71,7 +79,7 @@ export function Dashboard() {
       <Text style={d.task} numberOfLines={1}>{c.title}</Text>
       <Text style={ds.meta}>{open ? `${open} open task${open === 1 ? '' : 's'}` : 'All done'}</Text>
      </Pressable>; })}
-   </ScrollView> : <Button secondary title="Add ceremonies" onPress={()=>router.push('/timeline')}/>}
+   </ScrollView> : guiding ? <Body>Your ceremonies will appear here once you add them.</Body> : <Button secondary title="Add ceremonies" onPress={()=>router.push('/timeline')}/>}
    <View style={{height:64}}/>
    <QuickAdd service={service} onAdded={() => { void reload(); }} />
   </>}

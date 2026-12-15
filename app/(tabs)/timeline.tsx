@@ -1,9 +1,11 @@
-import { PlanNavigation } from '../../src/planning/PlanNavigation';
 import { TimelineTasks } from '../../src/planning/TimelineTasks';
 import { Alert } from '../../src/lib/confirmation';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 import { Body, Button, Card, Heading, Notice, Screen } from '../../src/components/ui';
+import { Badge, Chip, Section, ds } from '../../src/components/design';
+import { colors, fonts } from '../../src/theme/tokens';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { useWedding } from '../../src/wedding/WeddingProvider';
 import { CeremonyForm } from '../../src/wedding/CeremonyForm';
@@ -42,24 +44,29 @@ export default function Timeline() {
       } },
     ]);
   }
-  return <Screen wide><PlanNavigation current="timeline"/><Heading compact title="Your wedding timeline." subtitle="Planning tasks and ceremonies, with dates you control." />
-    {wedding ? <TimelineTasks key={wedding.id} /> : null}
+  const editable = spaces.some((s) => s.can_edit);
+  return <Screen wide><Heading compact title="Timeline" subtitle="Your ceremonies first, then every task deadline in date order." />
     {failure ? <Notice error>{failure}</Notice> : null}
     {loading ? <Notice>Loading ceremonies…</Notice> : error ? <Notice error>{error}</Notice> : !wedding ? <Notice>Create or join a wedding in Home first.</Notice> : <>
+      <Section title="Ceremonies" detail={ceremonies.length ? `${ceremonies.length} added` : undefined} />
       {editing ? <CeremonyForm ceremony={editing === 'new' ? undefined : editing} onDone={() => setEditing(null)} /> : <>
-        {!ceremonies.length ? <Card><Body>No ceremonies yet. Add any ceremony by name; single-day weddings can include multiple events.</Body></Card> : null}
-        {ceremonies.map((c) => <Card key={c.id}><Body>{c.title}</Body><Body>{indianDate(c.start_date)}{c.end_date !== c.start_date ? ` – ${indianDate(c.end_date)}` : ''}</Body>
-          <Body>{c.all_day ? 'All day' : `${indiaTime(c.starts_at)} – ${indiaTime(c.ends_at)} IST`} · {spaces.find((s) => s.id === c.workspace_id)?.name}</Body>
-          {c.venue ? <Body>{c.venue}</Body> : null}
-          {spaces.some((s) => s.id === c.workspace_id && s.kind === 'shared') && (c.created_by === session?.user.id || wedding.creator_id === session?.user.id)
-            ? spaces.filter((s) => s.kind === 'family' && s.can_manage).map((s) => <Button key={s.id} secondary title={`Move ${c.title} to ${s.name}`} disabled={busy} onPress={() => makePrivate(c, s.id, s.name)} />) : null}
-          {spaces.some((s) => s.id === c.workspace_id && s.kind === 'family' && s.can_manage) ? <Button secondary title={`Share ${c.title} with wedding`} disabled={busy} onPress={() => share(c)} /> : null}
-          {spaces.find((s) => s.id === c.workspace_id)?.can_edit ? <><Button secondary title={`Edit ${c.title}`} onPress={() => setEditing(c)} disabled={busy} />
-            <Button secondary title={`Delete ${c.title}`} onPress={() => remove(c)} disabled={busy} /></> : null}
-        </Card>)}
-        {spaces.some((s) => s.can_edit) ? <Button title="Add ceremony" onPress={() => setEditing('new')} /> : <Notice>You have view-only access.</Notice>}
+        {!ceremonies.length ? <Card><Body>Add each function you are having, like mehendi, haldi, sangeet, the wedding and the reception. Nothing is added for you automatically, so your traditions stay yours.</Body></Card> : null}
+        <View style={{ gap: 10 }}>{ceremonies.map((c) => { const space = spaces.find((s) => s.id === c.workspace_id); const shared = space?.kind === 'shared';
+          const canMove = shared && (c.created_by === session?.user.id || wedding.creator_id === session?.user.id);
+          return <Card key={c.id} style={{ gap: 10, padding: 16 }}>
+            <View style={ds.sectionRow}><Text style={tl.title}>{c.title}</Text><Badge tone={shared ? 'sage' : 'warm'} icon={shared ? 'people-outline' : 'lock-closed-outline'}>{shared ? 'Everyone' : `${space?.name ?? 'Family'} only`}</Badge></View>
+            <Text style={ds.meta}>{indianDate(c.start_date)}{c.end_date !== c.start_date ? ` – ${indianDate(c.end_date)}` : ''} · {c.all_day ? 'All day' : `${indiaTime(c.starts_at)} – ${indiaTime(c.ends_at)} IST`}{c.venue ? ` · ${c.venue}` : ''}</Text>
+            {space?.can_edit || canMove || (!shared && space?.can_manage) ? <View style={ds.row}>
+              {space?.can_edit ? <Chip icon="create-outline" title="Edit" accessibilityLabel={`Edit ${c.title}`} disabled={busy} onPress={() => setEditing(c)} /> : null}
+              {canMove ? spaces.filter((s) => s.kind === 'family' && s.can_manage).map((s) => <Chip key={s.id} icon="lock-closed-outline" title={`Make ${s.name} only`} accessibilityLabel={`Move ${c.title} to ${s.name}`} disabled={busy} onPress={() => makePrivate(c, s.id, s.name)} />) : null}
+              {!shared && space?.can_manage ? <Chip icon="people-outline" title="Share with everyone" accessibilityLabel={`Share ${c.title} with wedding`} disabled={busy} onPress={() => share(c)} /> : null}
+              {space?.can_edit ? <Chip icon="trash-outline" title="Delete" accessibilityLabel={`Delete ${c.title}`} disabled={busy} onPress={() => remove(c)} /> : null}
+            </View> : null}
+          </Card>; })}</View>
+        {editable ? <Button title="Add ceremony" onPress={() => setEditing('new')} /> : <Notice>You have view-only access.</Notice>}
       </>}
     </>}
-    <Button secondary title="Refresh ceremonies" disabled={loading || busy} onPress={() => { setEditing(null); void reload(); }} />
+    {wedding ? <TimelineTasks key={wedding.id} /> : null}
   </Screen>;
 }
+const tl = StyleSheet.create({ title: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, color: colors.text, flexShrink: 1 } });
