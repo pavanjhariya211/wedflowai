@@ -26,6 +26,20 @@ export function GuidedPlanner({ tasks, service, onDone }: { tasks: Task[]; servi
  const [busy, setBusy] = useState(false), [failure, setFailure] = useState(''), [source, setSource] = useState(''), [riskAccepted, setRiskAccepted] = useState(false);
  const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
  const [interpretation, setInterpretation] = useState(''); const locked = useRef(false);
+ const [facts, setFacts] = useState<IntakeFacts | null>(null), [guests, setGuests] = useState(''), [factsChanged, setFactsChanged] = useState(false);
+ function build(next: IntakeFacts) {
+  if (!wedding || !session) return;
+  const proposal = generatePlan({ wedding, today: parseIndianDate(todayIndia())!, workspace, owner: session.user.id, facts: next, existing: tasks, ceremonies, sharedWorkspaces: spaces.filter((s) => s.kind === 'shared').map((s) => s.id), id: randomUUID });
+  setFacts(next); setGuests(next.guestCount ? String(next.guestCount) : ''); setFactsChanged(false); setRiskAccepted(false);
+  setExpandedGroups(proposal.tasks[0] ? [proposal.tasks[0].category] : []);
+  setPlan(proposal); setDrafts(proposal.tasks.map((t) => ({ ...t, included: true, editing: false, date: indianDate(t.due_date!) })));
+ }
+ function editFacts(patch: Partial<IntakeFacts>) { setFacts((f) => f ? { ...f, ...patch } : f); setFactsChanged(true); }
+ function rebuild() {
+  if (!facts) return; const count = guests.trim() ? Number(guests.trim()) : null;
+  if (count !== null && (!Number.isInteger(count) || count < 1 || count > 20000)) { setFailure('Enter the guest count as a whole number, or leave it empty.'); return; }
+  setFailure(''); build({ ...facts, guestCount: count });
+ }
  async function generate() {
   if (locked.current || !wedding || !workspace || !session) return;
   if (brief.length > 1500) { setFailure('Keep your brief under 1,500 characters.'); return; }
@@ -37,10 +51,8 @@ export function GuidedPlanner({ tasks, service, onDone }: { tasks: Task[]; servi
     catch { setInterpretation('AI interpretation is unavailable. This proposal uses planning rules and only the details recognised below.'); }
    }
    facts = { ...facts, venueBooked: arranged.venueBooked || facts.venueBooked, cateringBooked: arranged.cateringBooked || facts.cateringBooked, photographyBooked: arranged.photographyBooked || facts.photographyBooked };
-   const next = generatePlan({ wedding, today: parseIndianDate(todayIndia())!, workspace, owner: session.user.id, facts, existing: tasks, ceremonies, sharedWorkspaces: spaces.filter((s) => s.kind === 'shared').map((s) => s.id), id: randomUUID });
    setSource(usedAI ? 'AI-interpreted brief · dates calculated by planning rules' : 'Rules-based proposal');
-   setExpandedGroups(next.tasks[0] ? [next.tasks[0].category] : []);
-   setPlan(next); setDrafts(next.tasks.map((t) => ({ ...t, included: true, editing: false, date: indianDate(t.due_date!) })));
+   build(facts);
   } catch { setFailure('Could not prepare this proposal. Please try again.'); }
   finally { locked.current = false; setBusy(false); }
  }
@@ -106,6 +118,16 @@ thoughtfully mapped out.</Text><Body>Your proposed wedding plan</Body>
   <Notice>{source}. Nothing has been saved yet.</Notice>
   {interpretation ? <Notice>{interpretation}</Notice> : null}
   {plan.warnings.map((w) => <Notice key={w} error>{w}</Notice>)}
+  {facts ? <Card><Section title="What we understood" detail="Tap to correct" />
+   <Body>{brief.trim() ? 'From your brief and the bookings you marked. Fix anything that is wrong, then rebuild the proposal.' : 'From the bookings you marked. Add anything that applies, then rebuild the proposal.'}</Body>
+   <View style={ds.row}>{([['venueBooked','Venue booked'],['cateringBooked','Catering booked'],['photographyBooked','Photography booked'],['travelNeeded','Guests travelling']] as const).map(([key,label]) =>
+    <Chip key={key} title={label} selected={facts[key] === true} disabled={busy} onPress={() => editFacts({ [key]: facts[key] === true ? null : true })} />)}</View>
+   {facts.functions.length ? <><Text style={ds.meta}>Functions mentioned (tap to remove)</Text><View style={ds.row}>{facts.functions.map((f) =>
+    <Chip key={f} title={f} icon="close-outline" disabled={busy} onPress={() => editFacts({ functions: facts.functions.filter((x) => x !== f) })} />)}</View></> : null}
+   <Field label="Guest count (optional)" keyboardType="number-pad" value={guests} editable={!busy} maxLength={5} onChangeText={(v) => { setGuests(v.replace(/[^0-9]/g, '')); setFactsChanged(true); }} />
+   {factsChanged ? <Button secondary title="Rebuild proposal with these details" disabled={busy} onPress={rebuild} /> : null}
+   {factsChanged ? <Text style={ds.meta}>Rebuilding replaces any changes you made to the suggestions below.</Text> : null}
+  </Card> : null}
   <Card><Section title="Planning assumptions" detail="For your review" />{plan.assumptions.map((a) => <View key={a} style={[ds.row,{alignItems:'flex-start'}]}><Ionicons name="checkmark-circle-outline" size={18} color={colors.primary}/><View style={{flex:1}}><Body>{a}</Body></View></View>)}</Card>
   <Card style={{backgroundColor:colors.primarySoft}}><View style={ds.row}><Ionicons name="eye-outline" size={22} color={colors.primary}/><Title>Shared with the right people</Title></View><Body>Visible to {scopeName}. You are the initial owner of the accepted tasks.</Body></Card>
   {!drafts.length ? <Notice>No new tasks are needed from this proposal. Your current task plan is available in Tasks.</Notice> : null}
@@ -129,7 +151,7 @@ thoughtfully mapped out.</Text><Body>Your proposed wedding plan</Body>
    </Card>)}</View> : null}
   </Card>)}
   <Button title={`Accept plan · ${selected.length} tasks`} busy={busy} disabled={!selected.length} onPress={() => { void accept(); }} />
-  <Button secondary title="Change my brief" disabled={busy} onPress={() => { setPlan(null); setFailure(''); }} />
+  <Button secondary title="Change my brief" disabled={busy} onPress={() => { setPlan(null); setFacts(null); setFailure(''); }} />
   <Button secondary title="Cancel proposal" disabled={busy} onPress={onDone} />
  </View>;
 }

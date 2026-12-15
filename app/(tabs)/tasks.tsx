@@ -15,6 +15,7 @@ import { TaskForm } from '../../src/planning/TaskForm';
 import { TaskCard } from '../../src/planning/TaskCard';
 import { PlanPreview } from '../../src/planning/PlanPreview';
 import { useTaskCompletion } from '../../src/planning/useTaskCompletion';
+import { QuickAdd } from '../../src/planning/QuickAdd';
 import { TaskListSkeleton } from '../../src/components/Skeleton';
 import { Section, Segmented } from '../../src/components/design';
 
@@ -59,17 +60,19 @@ function TasksContent() {
     {ceremonies.length ? <Choice label="Ceremony filter" value={ceremony} options={[{ value: 'all', label: 'All ceremonies' }, ...ceremonies.map((c) => ({ value: c.id, label: c.title }))]} onChange={setCeremony} /> : null}</> : null}
     {!filtered.length ? <Notice>No tasks match this view.</Notice> : <View style={{ gap: 8 }}>{filtered.map((task) => <TaskCard key={task.id} task={task} service={service} today={today} onToggle={toggle} initiallyOpen={task.id === params.task} onEdit={() => setEditing(task)} />)}</View>}
     {tasks.length ? <><Section title="Planning tools" />{tools}</> : null}
+    <QuickAdd service={service} onAdded={() => { void reload(); }} />
     <Notice>Recurring schedules, dependency automation and reminders are still being developed. This plan currently saves individually managed tasks.</Notice>
    </>}
   </> : null}
   <Button secondary title="Refresh tasks" onPress={() => { void reload(); }} disabled={loading} />
   <Body>Wedding: {wedding?.title}</Body>
+  <View style={{ height: 64 }} />
  </>;
 }
 export default function Tasks() {
  const { wedding, loading, error, reload } = useWedding();
  useFocusEffect(useCallback(() => { void reload(); }, [reload]));
  return <Screen wide><PlanNavigation current="tasks"/><Heading compact title="Your wedding plan." subtitle="A clear owner, an editable date, and progress you can follow." />
-  {loading ? <Notice>Loading wedding…</Notice> : error ? <Notice error>{error}</Notice> : wedding ? <TasksContent key={wedding.id} /> : <Notice>Create or join a wedding in Home first.</Notice>}
+  {loading ? <TaskListSkeleton label="Loading wedding" /> : error ? <Notice error>{error}</Notice> : wedding ? <TasksContent key={wedding.id} /> : <Notice>Create or join a wedding in Home first.</Notice>}
  </Screen>;
 }
