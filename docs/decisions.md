@@ -189,3 +189,7 @@ Use approved berry #76264F and blush #FCF7F5 with marigold #E9AD3D accents and d
 ## November 6 — family invitation links and collaboration
 
 Founder approved implementing and publishing the simpler collaboration flow. Keep existing email-bound invitation RPCs and roles; member is labelled Can edit. Links use /join#invite=<token> on the live Wedflow origin. Keep a pending invitation in platform storage for at most 24 hours to survive authentication; backend expiry remains seven days. Root routing prioritizes password recovery. New members explicitly accept, then open the returned existing wedding. Never silently create a wedding, accept a link or send a message.
+
+## December 15 — Sindoor & Ivory colour theme
+
+Founder picked the Sindoor & Ivory palette and asked for it on the live site. Primary sindoor #9B1C2E on ivory #FFFBF3, antique gold #D9A441 accents with dark text on gold, dark text #2A1A14 and muted #6E5A4E. All text pairings pass WCAG AA (lowest: muted on blush 5.4:1). Layout, fonts and navigation are unchanged.
