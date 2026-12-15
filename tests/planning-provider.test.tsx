@@ -31,3 +31,13 @@ test('permission or network refresh failure clears previously loaded tasks', asy
  await act(async () => { await result.current.reload(); });
  expect(result.current.tasks).toEqual([]); expect(result.current.error).toMatch('Access denied');
 });
+test('refreshing a plan already on screen keeps it visible instead of showing loading', async () => {
+ mockList.mockResolvedValueOnce([{ id: 'one' }]);
+ const { result } = await renderHook(usePlanning);
+ await waitFor(() => expect(result.current.tasks).toHaveLength(1));
+ const later = deferred<unknown[]>(); mockList.mockReturnValueOnce(later.promise);
+ let pending!: Promise<void>; await act(async () => { pending = result.current.reload(); });
+ expect(result.current.loading).toBe(false); expect(result.current.tasks).toEqual([{ id: 'one' }]);
+ await act(async () => { later.resolve([{ id: 'one' }, { id: 'two' }]); await pending; });
+ expect(result.current.tasks).toHaveLength(2);
+});
