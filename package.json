@@ -46,13 +46,14 @@
     "lint": "eslint .",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
-    "check": "npm run typecheck && npm run lint && npm test && npm run test:planner-api",
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:planner-api && npm run test:scripts",
     "export:android": "expo export --platform android --max-workers 2",
     "export:ios": "expo export --platform ios --max-workers 2",
     "smoke:metro": "node scripts/smoke-metro.mjs",
     "check:supabase": "node --use-env-proxy scripts/check-supabase.mjs",
     "export:web": "expo export --platform web --max-workers 2",
-    "test:planner-api": "node --test tests/planner-api.test.mjs"
+    "test:planner-api": "node --test tests/planner-api.test.mjs",
+    "test:scripts": "python3 -m unittest discover -s tests -p 'test_*.py'"
   },
   "private": true,
   "engines": {

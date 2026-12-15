@@ -5,6 +5,7 @@ Application RPC requests use the publishable key and real signed-in user JWTs.
 No credentials, tokens, raw API bodies or test passwords are printed or saved.
 No email is sent: temporary accounts are administratively confirmed.
 """
+import argparse
 import json
 import os
 import secrets
@@ -12,7 +13,15 @@ import urllib.error
 import urllib.request
 import uuid
 
-PROJECT = 'kyoabyflvstsvvenmcot'
+from supabase_target import ALLOW_PRODUCTION_FLAG, resolve_project
+
+_parser = argparse.ArgumentParser(description=__doc__)
+_parser.add_argument(ALLOW_PRODUCTION_FLAG, dest='allow_production', action='store_true',
+                     help='Required to create test users on the live production project.')
+_args = _parser.parse_args()
+if not os.environ.get('EXPO_PUBLIC_SUPABASE_URL'):
+    raise SystemExit('Set EXPO_PUBLIC_SUPABASE_URL to the dev project URL. Nothing was run.')
+PROJECT = resolve_project(_args.allow_production)
 BASE = os.environ['EXPO_PUBLIC_SUPABASE_URL'].rstrip('/')
 assert BASE == f'https://{PROJECT}.supabase.co'
 PUBLISHABLE = os.environ['EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY']

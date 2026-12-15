@@ -10,6 +10,9 @@ The cloud-only runner uses the secure SUPABASE_ACCESS_TOKEN binding:
 - `python scripts/database.py --apply`: applies pending reviewed development SQL
   atomically, records checksums and requests a PostgREST schema reload.
 
+The runner needs SUPABASE_PROJECT_REF (or EXPO_PUBLIC_SUPABASE_URL) and refuses
+the live project unless --allow-production is passed. See docs/dev-database.md.
+
 Do not edit already applied SQL, reset a database or run these helpers against
 production. Append a new migration for subsequent changes. No administrative
 credential belongs in the mobile app or a committed environment file.

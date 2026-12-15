@@ -15,8 +15,11 @@ const fs=require('node:fs');
    await route.fulfill({status:response.status,headers,body:Buffer.from(await response.arrayBuffer())});
   }catch{await route.abort('failed');}
  });
+ // Use the deployed function that talks to the SAME Supabase project as this run
+ // (a dev deploy preview for dev runs). Defaults to production for live runs.
+ const intakeOrigin=(process.env.WF_PLAN_INTAKE_ORIGIN||'https://wedflowai.netlify.app').replace(/\/$/,'');
  await page.route('**/.netlify/functions/plan-intake',async route=>{
-  try{const req=route.request();const response=await fetch('https://wedflowai.netlify.app/.netlify/functions/plan-intake',{method:'POST',headers:{...(await req.allHeaders()),origin:'https://wedflowai.netlify.app'},body:req.postDataBuffer(),signal:AbortSignal.timeout(35000)});
+  try{const req=route.request();const response=await fetch(intakeOrigin+'/.netlify/functions/plan-intake',{method:'POST',headers:{...(await req.allHeaders()),origin:intakeOrigin},body:req.postDataBuffer(),signal:AbortSignal.timeout(35000)});
    const body=await response.text();let result;try{result=JSON.parse(body);}catch{result={code:'invalid_endpoint_response'};}
    console.log('Live AI endpoint:',response.status,result.source || result.code || 'unknown');
    await route.fulfill({status:response.status,contentType:'application/json',body});
