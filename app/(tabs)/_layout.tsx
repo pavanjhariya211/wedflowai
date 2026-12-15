@@ -39,7 +39,7 @@ function TabNavigator() {
  return <View style={{flex:1}}><ToastProvider><View style={[nav.header,{paddingTop:Math.max(12,top)}]}>{width >= 1000 ? <Text numberOfLines={1} style={nav.weddingName}>{wedding?.title ?? 'Your wedding'}</Text> : <Text style={nav.wordmark}>Wedflow</Text>}<Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} style={({pressed}) => [nav.workspace, pressed && {opacity:0.6}]}>{width >= 1000 ? null : <Text numberOfLines={1} style={nav.workspaceName}>{wedding?.title ?? ''}</Text>}<Ionicons name="settings-outline" size={20} color={colors.primary}/>{width >= 1000 ? <Text style={nav.workspaceName}>Settings</Text> : null}</Pressable></View><Tabs tabBar={(props) => <NavigationBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: width >= 1000 ? 'left' : 'bottom', sceneStyle: { backgroundColor: colors.background } }}>
   <Tabs.Screen name="index" options={{ title: 'Home' }} /><Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
   <Tabs.Screen name="timeline" options={{ title: 'Timeline' }} /><Tabs.Screen name="family" options={{ title: 'Family' }} />
-  <Tabs.Screen name="shopping" options={{ title: 'Shopping', href: null }} /><Tabs.Screen name="settings" options={{ title: 'Settings', href: null }} />
+  <Tabs.Screen name="shopping" options={{ title: 'Shopping' }} /><Tabs.Screen name="settings" options={{ title: 'Settings' }} />
  </Tabs></ToastProvider></View>;
 }
 export default function TabLayout() {
