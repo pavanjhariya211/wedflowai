@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WeddingProvider, useWedding } from '../../src/wedding/WeddingProvider';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { colors, fonts } from '../../src/theme/tokens';
+import { ToastProvider } from '../../src/components/Toast';
 type NavigationBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 const icons = { index: 'grid-outline', timeline: 'calendar-outline', tasks: 'checkbox-outline', shopping: 'bag-outline', family: 'people-outline' } as const;
 const labels: Record<string,string> = { index: 'Today', timeline: 'Timeline', tasks: 'Plan', shopping: 'Shopping', family: 'Family' };
@@ -33,11 +34,11 @@ function NavigationBar({ state, emitter, navigateToTab }: NavigationBarProps) {
 function TabNavigator() {
  const { width } = useWindowDimensions();
  const { wedding } = useWedding(); const { top } = useSafeAreaInsets();
- return <View style={{flex:1}}><View style={[nav.header,{paddingTop:Math.max(12,top)}]}><Text style={nav.wordmark}>Wedflow</Text><Pressable accessibilityRole="button" accessibilityLabel="Open wedding workspace" onPress={() => router.push('/')} style={nav.workspace}><Text numberOfLines={1} style={nav.workspaceName}>{wedding?.title ?? 'Your wedding workspace'}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary}/></Pressable></View><Tabs tabBar={(props) => <NavigationBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: width >= 1000 ? 'left' : 'bottom', sceneStyle: { backgroundColor: colors.background } }}>
+ return <View style={{flex:1}}><ToastProvider><View style={[nav.header,{paddingTop:Math.max(12,top)}]}><Text style={nav.wordmark}>Wedflow</Text><Pressable accessibilityRole="button" accessibilityLabel="Open wedding workspace" onPress={() => router.push('/')} style={nav.workspace}><Text numberOfLines={1} style={nav.workspaceName}>{wedding?.title ?? 'Your wedding workspace'}</Text><Ionicons name="chevron-forward" size={16} color={colors.primary}/></Pressable></View><Tabs tabBar={(props) => <NavigationBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: width >= 1000 ? 'left' : 'bottom', sceneStyle: { backgroundColor: colors.background } }}>
   <Tabs.Screen name="index" options={{ title: 'Home' }} /><Tabs.Screen name="timeline" options={{ title: 'Timeline' }} />
   <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} /><Tabs.Screen name="shopping" options={{ title: 'Shopping' }} />
   <Tabs.Screen name="family" options={{ title: 'Family' }} />
- </Tabs></View>;
+ </Tabs></ToastProvider></View>;
 }
 export default function TabLayout() {
  const { session } = useAuth(); return <WeddingProvider key={session?.user.id}><TabNavigator /></WeddingProvider>;
