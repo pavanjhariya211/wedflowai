@@ -1,6 +1,9 @@
 import { Alert } from '../../src/lib/confirmation';
 import { useCallback, useRef, useState } from 'react';
-import { Platform, Share, Text } from 'react-native';
+import { Platform, Share, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Badge, Chip, Section, ds } from '../../src/components/design';
+import { colors, fonts } from '../../src/theme/tokens';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { Body, Button, Card, Field, Heading, Notice, Screen } from '../../src/components/ui';
@@ -13,7 +16,7 @@ export default function Family() {
   const { session } = useAuth();
   const { wedding, spaces, members, invitations, service, loading, error, reload } = useWedding();
   const [workspace, setWorkspace] = useState(''), [email, setEmail] = useState(''), [role, setRole] = useState<Role>('member');
-  const [showCode,setShowCode] = useState(false);
+  const [showCode,setShowCode] = useState(false), [managing, setManaging] = useState('');
   const [code, setCode] = useState(''), [failure, setFailure] = useState(''), [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [now, setNow] = useState(Date.now);
@@ -38,14 +41,17 @@ export default function Family() {
       { text: 'Cancel', style: 'cancel' }, { text: 'Confirm', onPress: () => { if (service) void action(() => service.changeMember(m.workspace_id, m.user_id, nextRole)); } },
     ]);
   }
-  return <Screen><Heading compact title="Plan with your people." subtitle={wedding ? `Invite your people to ${wedding.title}.` : "Plan one wedding together, with separate accounts."} />
+  const pending = invitations.filter((i) => !i.accepted_at && !i.revoked_at && new Date(i.expires_at).valueOf() > now);
+  return <Screen><Heading compact title="Family" subtitle={wedding ? `Invite the people helping with ${wedding.title}. Everyone signs in with their own account.` : 'Plan one wedding together, each with your own account.'} />
     {failure ? <Notice error>{failure}</Notice> : null}
     {loading ? <Notice>Loading family workspaces…</Notice> : error ? <Notice error>{error}</Notice> : !wedding ? <Notice>Create or join a wedding in Home first.</Notice> : <>
-      <Body>Workspace names identify sharing destinations. Private family contents are available only to that family’s members.</Body>
-      {allowed.length ? <Card><Text accessibilityRole="header">Invite family</Text><Body>Choose who can help with this wedding. They will use their own account and accept your invitation.</Body><Choice label="Invite to workspace" value={selected?.id ?? ''} options={allowed.map((s) => ({ value: s.id, label: s.name }))} onChange={(id) => { setWorkspace(id); setCode(''); }} disabled={busy} />
-        <Field label="Invited email" value={email} onChangeText={(value) => { setEmail(value); setCode(''); }} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" editable={!busy} />
-        {selected?.bootstrap ? <Notice>The first invitation appoints this family’s admin. It does not grant you access to their private ceremonies.</Notice> : <Choice label="Invitation role" value={role} options={[{ value: 'member', label: 'Can edit' }, { value: 'viewer', label: 'View only' }, { value: 'admin', label: 'Workspace admin' }]} onChange={(value) => { setRole(value); setCode(''); }} disabled={busy} />}
-        <Body>Can edit: manage tasks and ceremonies here. View only: follow the plan. Admin: also manage access. Private family information stays private.</Body><Button title="Create invitation link" busy={busy} onPress={() => { void invite(); }} />
+      {allowed.length ? <Card><Section title="Invite someone" />
+        <Field label="Their email" value={email} onChangeText={(value) => { setEmail(value); setCode(''); }} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" editable={!busy} placeholder="name@example.com" />
+        {allowed.length > 1 ? <><Choice label="Where should they join?" value={selected?.id ?? ''} options={allowed.map((s) => ({ value: s.id, label: s.name }))} onChange={(id) => { setWorkspace(id); setCode(''); }} disabled={busy} />
+          <Text style={ds.meta}>The shared space holds what both families see. A family space also holds that family’s private ceremonies and tasks.</Text></> : null}
+        {selected?.bootstrap ? <Notice>This person will become the admin of {selected.name}. You will not see that family’s private items.</Notice> : <><Choice label="What can they do?" value={role} options={[{ value: 'member', label: 'Can edit' }, { value: 'viewer', label: 'View only' }, { value: 'admin', label: 'Admin' }]} onChange={(value) => { setRole(value); setCode(''); }} disabled={busy} />
+          <Text style={ds.meta}>{role === 'member' ? 'Can add and tick off tasks and edit ceremonies.' : role === 'viewer' ? 'Can follow the plan but not change it.' : 'Can edit, and also invite or remove people.'}</Text></>}
+        <Button title="Create invitation link" busy={busy} onPress={() => { void invite(); }} />
       </Card> : null}
       {code ? <Card><Body>Invitation ready for {email.trim()}. Share this link with that person. It expires in 7 days; no email or WhatsApp message has been sent automatically.</Body>
         <Text selectable accessibilityLabel="New invitation link">{invitationLink(code)}</Text>
@@ -55,21 +61,36 @@ export default function Family() {
         {showCode ? <Text selectable accessibilityLabel="New invitation code">{code}</Text> : null}
         <Button secondary title="Hide invitation link" onPress={() => {setCode('');setShowCode(false);}} />
       </Card> : null}
-      <Text accessibilityRole="header">Joined members</Text>
-      {spaces.map((s) => <Card key={s.id}><Body>{s.name}{s.bootstrap ? ' · Invite first admin' : ''}</Body>
-        {members.filter((m) => m.workspace_id === s.id).map((m) => <Card key={m.user_id}><Body>{m.profiles.display_name} · {roleName(m.role)}{m.user_id === session?.user.id ? ' (you)' : ''}</Body>
-          {s.can_manage ? <>
+      <Section title="People" />
+      {spaces.map((s) => { const people = members.filter((m) => m.workspace_id === s.id);
+        return <Card key={s.id} style={{ gap: 12 }}>
+        <View style={ds.sectionRow}><Text style={f.space}>{s.name}</Text><Badge tone={s.kind === 'shared' ? 'sage' : 'warm'} icon={s.kind === 'shared' ? 'people-outline' : 'lock-closed-outline'}>{s.kind === 'shared' ? 'Shared by everyone' : 'Family only'}</Badge></View>
+        {s.bootstrap ? <Text style={ds.meta}>No admin yet. Invite someone from this family to look after it.</Text> : null}
+        {people.map((m) => { const key = `${s.id}:${m.user_id}`; const you = m.user_id === session?.user.id;
+          return <View key={m.user_id} style={{ gap: 10 }}><View style={f.person}>
+          <View style={f.avatar}><Text style={f.initial}>{(m.profiles.display_name || '?')[0]!.toUpperCase()}</Text></View>
+          <Text style={f.name}>{m.profiles.display_name}{you ? ' (you)' : ''}</Text><Badge>{roleName(m.role)}</Badge>
+          {s.can_manage || you ? <Chip title={managing === key ? 'Done' : 'Manage'} accessibilityLabel={`${managing === key ? 'Done managing' : 'Manage'} ${m.profiles.display_name}`} onPress={() => setManaging(managing === key ? '' : key)} /> : null}
+          </View>
+          {managing === key ? s.can_manage ? <>
             <Choice label={`Role for ${m.profiles.display_name}`} value={m.role} disabled={busy} options={[{ value: 'admin', label: 'Admin' }, { value: 'member', label: 'Can edit' }, { value: 'viewer', label: 'View only' }]} onChange={(r) => change(m, r)} />
             <Button secondary title={`Remove ${m.profiles.display_name}`} disabled={busy} onPress={() => change(m, null)} />
-          </> : m.user_id === session?.user.id ? <Button secondary title={`Leave ${s.name}`} disabled={busy} onPress={() => change(m, null)} /> : null}
-        </Card>)}
-        {!members.some((m) => m.workspace_id === s.id) ? <Body>Members are private or have not joined yet.</Body> : null}
-      </Card>)}
-      <Text accessibilityRole="header">Pending invitations</Text>
-      {!invitations.some(i=>!i.accepted_at && !i.revoked_at && new Date(i.expires_at).valueOf()>now) ? <Body>No pending invitations.</Body> : null}
-      {invitations.filter((i) => !i.accepted_at && !i.revoked_at && new Date(i.expires_at).valueOf() > now).map((i) => <Card key={i.id}><Body>Pending: {i.email} · {roleName(i.role)}</Body>
-        <Button secondary title={`Revoke invitation for ${i.email}`} disabled={busy} onPress={() => { if (service) { setCode(''); void action(() => service.revokeInvite(i.id)); } }} /></Card>)}
+          </> : <Button secondary title={`Leave ${s.name}`} disabled={busy} onPress={() => change(m, null)} /> : null}
+          </View>; })}
+        {!people.length && !s.bootstrap ? <Text style={ds.meta}>No one has joined yet, or members are private.</Text> : null}
+      </Card>; })}
+      <Section title="Waiting to join" detail={pending.length ? `${pending.length} pending` : undefined} />
+      {!pending.length ? <Body>No pending invitations.</Body> : <Card style={{ gap: 12 }}>{pending.map((i) => <View key={i.id} style={f.person}>
+        <Ionicons name="mail-outline" size={20} color={colors.primary} /><Text style={f.name}>{i.email}</Text><Badge tone="gold">{roleName(i.role)}</Badge>
+        <Chip icon="close-outline" title="Revoke" accessibilityLabel={`Revoke invitation for ${i.email}`} disabled={busy} onPress={() => { if (service) { setCode(''); void action(() => service.revokeInvite(i.id)); } }} />
+      </View>)}</Card>}
     </>}
-    <Button secondary title="Refresh family access" disabled={loading || busy} onPress={() => { setCode(''); setNow(Date.now()); void reload(); }} />
   </Screen>;
 }
+const f = StyleSheet.create({
+  space: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, flexShrink: 1 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontFamily: fonts.semibold, color: colors.primary, fontSize: 14 },
+  name: { fontFamily: fonts.medium, fontSize: 15, color: colors.text, flex: 1, minWidth: 120 },
+});

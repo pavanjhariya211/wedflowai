@@ -12,8 +12,8 @@ export function Title({ children }: PropsWithChildren) { return <Text accessibil
 export function Section({ title, detail }: { title: string; detail?: string }) {
  return <View style={ds.sectionRow}><Title>{title}</Title>{detail ? <Text style={ds.meta}>{detail}</Text> : null}</View>;
 }
-export function Chip({ title, selected, onPress, disabled = false, icon }: { title: string; selected?: boolean; onPress: () => void; disabled?: boolean; icon?: IconName }) {
- return <Pressable accessibilityRole={selected === undefined ? 'button' : 'checkbox'} accessibilityLabel={title} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
+export function Chip({ title, selected, onPress, disabled = false, icon, accessibilityLabel }: { title: string; selected?: boolean; onPress: () => void; disabled?: boolean; icon?: IconName; accessibilityLabel?: string }) {
+ return <Pressable accessibilityRole={selected === undefined ? 'button' : 'checkbox'} accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
   style={({ pressed }) => [ds.chip, selected && ds.chipSelected, (pressed || disabled) && { opacity: 0.6 }]}>
   {icon || selected ? <Ionicons name={selected ? 'checkmark-circle' : icon!} size={16} color={selected ? '#FFF' : colors.primary} /> : null}
   <Text style={[ds.chipText, selected && { color: '#FFF' }]}>{title}</Text>
