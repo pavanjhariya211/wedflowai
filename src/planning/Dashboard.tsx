@@ -8,6 +8,7 @@ import { DashboardSkeleton } from '../components/Skeleton';
 import { CountdownRing } from './CountdownRing';
 import { CheckCircle } from './CheckCircle';
 import { useTaskCompletion } from './useTaskCompletion';
+import { QuickAdd } from './QuickAdd';
 import { colors, fonts } from '../theme/tokens';
 import { useWedding } from '../wedding/WeddingProvider';
 import { indianDate, parseIndianDate, todayIndia } from '../wedding/validation';
@@ -71,6 +72,8 @@ export function Dashboard() {
       <Text style={ds.meta}>{open ? `${open} open task${open === 1 ? '' : 's'}` : 'All done'}</Text>
      </Pressable>; })}
    </ScrollView> : <Button secondary title="Add ceremonies" onPress={()=>router.push('/timeline')}/>}
+   <View style={{height:64}}/>
+   <QuickAdd service={service} onAdded={() => { void reload(); }} />
   </>}
  </>;
 }

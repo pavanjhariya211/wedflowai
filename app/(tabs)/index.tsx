@@ -9,6 +9,7 @@ import { WeddingForm } from '../../src/wedding/WeddingForm';
 import { JoinForm } from '../../src/wedding/JoinForm';
 import { Choice } from '../../src/wedding/Choice';
 import { indianDate } from '../../src/wedding/validation';
+import { DashboardSkeleton } from '../../src/components/Skeleton';
 export default function Home() {
   const { wedding: requestedWedding } = useLocalSearchParams<{wedding?:string}>();
   const { session, service: auth } = useAuth();
@@ -25,7 +26,7 @@ export default function Home() {
   }
   return <Screen wide><Heading compact title={wedding ? 'One step closer.' : 'Your wedding starts here.'} subtitle={wedding ? undefined : "A clear plan, with your people."} />
     {failure ? <Notice error>{failure}</Notice> : null}
-    {loading ? <Notice>Loading your wedding workspace…</Notice> : error ? <><Notice error>{error}</Notice><Button title="Retry connection" onPress={() => { void reload(); }} /></> : <>
+    {loading ? <DashboardSkeleton /> : error ? <><Notice error>{error}</Notice><Button title="Retry connection" onPress={() => { void reload(); }} /></> : <>
       {mode === 'create' || mode === 'edit' ? <WeddingForm wedding={mode === 'edit' ? wedding ?? undefined : undefined} onDone={() => { setMode('view'); if (mode === 'create') router.push({ pathname: '/tasks', params: { plan: 'generate' } }); }} onCancel={() => setMode('view')} />
         : mode === 'join' ? <JoinForm onDone={() => setMode('view')} /> : <>
         {weddings.length > 1 ? <Choice label="Selected wedding" value={wedding!.id} options={weddings.map((w) => ({ value: w.id, label: w.title }))} onChange={(id) => { void reload(id); }} /> : null}
