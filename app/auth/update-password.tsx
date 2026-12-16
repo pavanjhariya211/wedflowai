@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { friendlyAuthError } from '../../src/auth/errors';
+import { PasswordRules } from '../../src/auth/PasswordRules';
 import { validateNewPassword, type AuthErrors } from '../../src/auth/validation';
 import { Button, Card, Field, Heading, Notice, Screen } from '../../src/components/ui';
 export default function UpdatePassword() {
@@ -35,6 +36,7 @@ export default function UpdatePassword() {
     {saved ? <><Notice>Your new password has been saved.</Notice><Button title="Continue" onPress={() => { finishRecovery(); router.replace('/'); }} /></> : <>
       <Card><Field label="New password" value={password} onChangeText={setPassword} error={errors.password} secureTextEntry
         autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" editable={!busy} />
+        <PasswordRules password={password} />
         <Field label="Confirm password" value={confirmation} onChangeText={setConfirmation} error={errors.confirmPassword} secureTextEntry
           autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" editable={!busy} />
         <Button title="Update password" onPress={() => { void save(); }} busy={busy} /></Card>

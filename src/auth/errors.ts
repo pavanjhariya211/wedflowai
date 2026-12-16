@@ -9,7 +9,7 @@ export function friendlyAuthError(error: unknown): string {
     case 'email_not_confirmed': return 'Verify your email before signing in. You can request a new link below.';
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit': return 'Too many attempts. Wait a little before trying again.';
-    case 'weak_password': return 'Choose a stronger password with at least 12 characters.';
+    case 'weak_password': return 'Choose a stronger password: at least 8 characters with an uppercase letter, a number and a special character.';
     case 'same_password': return 'Choose a password different from your current password.';
     case 'otp_expired':
     case 'flow_state_expired':

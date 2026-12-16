@@ -6,6 +6,7 @@ import { Segmented } from '../components/design';
 import { Pitch } from '../welcome/Pitch';
 import { colors, fonts } from '../theme/tokens';
 import { useAuth } from './AuthProvider';
+import { PasswordRules } from './PasswordRules';
 import { friendlyAuthError } from './errors';
 import { validateAuthForm, type AuthErrors, type AuthMode } from './validation';
 
@@ -64,7 +65,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         secureTextEntry autoCapitalize="none" autoCorrect={false} editable={!busy}
         autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
         textContentType={mode === 'register' ? 'newPassword' : 'password'} /> : null}
-      {mode === 'register' ? <><Body>Use at least 12 characters. A few memorable words work well.</Body>
+      {mode === 'register' ? <><PasswordRules password={password} />
         <Field label="Confirm password" value={confirmPassword} onChangeText={setConfirmPassword} error={errors.confirmPassword}
           secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" editable={!busy} /></> : null}
       <Button title={mode === 'register' ? 'Create account' : mode === 'forgot-password' ? 'Send reset link' : 'Sign in'}
