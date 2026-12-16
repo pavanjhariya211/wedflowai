@@ -56,7 +56,10 @@ row-level security must protect future application tables.
 In the **development project** dashboard:
 
 - Enable email/password sign-in and email confirmation.
-- Set the password minimum to at least 12 characters to match the app.
+- Set the password minimum length to 8 (it must not exceed the app's
+  `MIN_PASSWORD_LENGTH`). The app itself requires an uppercase letter, a
+  number and a special character; leave Supabase's "required characters"
+  at "No required characters" or it may demand a lowercase letter too.
 - Under URL configuration, allow `wedflow://auth/callback` for native builds.
 - For Expo Go, also allow the **exact** Metro development redirect for your
   machine, typically `exp://<your-lan-ip>:8081/--/auth/callback`. Use an appropriate

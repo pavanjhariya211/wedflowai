@@ -11,16 +11,24 @@ describe('authentication input validation', () => {
   });
   test('registration rejects short and mismatched passwords', () => {
     expect(validateAuthForm('register', { email: 'user@example.in', password: 'short', confirmPassword: 'different' }))
-      .toEqual({ password: 'Use at least 12 characters.', confirmPassword: 'Passwords do not match.' });
+      .toEqual({ password: 'Password needs: at least 8 characters.', confirmPassword: 'Passwords do not match.' });
   });
   test('reset email does not require a password', () => {
     expect(validateAuthForm('forgot-password', { email: 'user@example.in', password: '', confirmPassword: '' })).toEqual({});
   });
-  test('accepts long passphrases and does not trim password whitespace', () => {
-    expect(validateNewPassword('a memorable phrase ', 'a memorable phrase ')).toEqual({});
-    expect(validateNewPassword('a memorable phrase ', 'a memorable phrase')).toHaveProperty('confirmPassword');
+  test('accepts 8 characters with an uppercase letter, a number and a special character', () => {
+    expect(validateNewPassword('Shaadi1!', 'Shaadi1!')).toEqual({});
+  });
+  test('names the first missing requirement', () => {
+    expect(validateNewPassword('shaadi1!', 'shaadi1!').password).toMatch(/uppercase/);
+    expect(validateNewPassword('Shaadi!!', 'Shaadi!!').password).toMatch(/number/);
+    expect(validateNewPassword('Shaadi12', 'Shaadi12').password).toMatch(/special/);
+    expect(validateNewPassword('Shaad1 x', 'Shaad1 x').password).toMatch(/special/);
+  });
+  test('does not trim password whitespace', () => {
+    expect(validateNewPassword('A memorable phrase 1! ', 'A memorable phrase 1!')).toHaveProperty('confirmPassword');
   });
   test('caps new passwords before sending a request', () => {
-    expect(validateNewPassword('x'.repeat(129), 'x'.repeat(129))).toHaveProperty('password');
+    expect(validateNewPassword('Aa1!' + 'x'.repeat(125), 'Aa1!' + 'x'.repeat(125))).toHaveProperty('password');
   });
 });
