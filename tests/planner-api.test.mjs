@@ -43,3 +43,18 @@ test('provider failures expose a safe category without returning raw provider de
   const r=await handleIntake(request(),env,q.send);assert.equal(r.status,502);const data=await r.json();assert.equal(data.code,code);assert.ok(!JSON.stringify(data).includes('private provider detail'));
  }
 });
+
+test('network failures and quota outages report upstream trouble, not a bad request or denied access',async()=>{
+ const failing={calls:[],send:async()=>{throw new TypeError('network down');}};
+ const r=await handleIntake(request(),env,failing.send);assert.equal(r.status,502);assert.equal((await r.json()).code,'upstream_unavailable');
+ const q=queue([Response.json({id:'user'}),Response.json({message:'boom'},{status:503})]);
+ const outage=await handleIntake(request(),env,q.send);assert.equal(outage.status,502);assert.equal((await outage.json()).code,'quota_unavailable');
+ const malformed=await handleIntake(new Request('https://wedflowai.netlify.app/.netlify/functions/plan-intake',{method:'POST',headers:{Authorization:'Bearer test-session','Content-Type':'application/json'},body:'{bad'}),env,queue([]).send);
+ assert.equal(malformed.status,400);
+ assert.equal((await handleIntake(request({...body,wedding:'------------------------------------'}),env,queue([]).send)).status,400);
+});
+test('function names injected by the model cannot carry links, digits or markup',async()=>{
+ const injected={...facts,functions:['Sangeet','Visit https://evil.example','<img src=x>','Call 9999999999','  Haldi  ']};
+ const q=queue([Response.json({id:'user'}),new Response(null,{status:204}),Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(injected)}]}]})]);
+ const r=await handleIntake(request(),env,q.send);assert.equal(r.status,200);assert.deepEqual((await r.json()).facts.functions,['Sangeet','Haldi']);
+});

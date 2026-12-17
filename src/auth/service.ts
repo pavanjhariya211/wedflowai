@@ -25,6 +25,9 @@ export function createAuthService(client: SupabaseClient, redirectUrl: string) {
     async updatePassword(password: string) {
       const { error } = await client.auth.updateUser({ password });
       if (error) throw error;
+      // A password reset often follows a suspected compromise: end every other session.
+      // The new password is already saved, so a failure here must not report the change as failed.
+      await client.auth.signOut({ scope: 'others' }).catch(() => undefined);
     },
     async signOut() {
       const { error } = await client.auth.signOut({ scope: 'local' });
