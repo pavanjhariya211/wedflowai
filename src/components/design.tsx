@@ -12,8 +12,8 @@ export function Title({ children }: PropsWithChildren) { return <Text accessibil
 export function Section({ title, detail }: { title: string; detail?: string }) {
  return <View style={ds.sectionRow}><Title>{title}</Title>{detail ? <Text style={ds.meta}>{detail}</Text> : null}</View>;
 }
-export function Chip({ title, selected, onPress, disabled = false, icon }: { title: string; selected?: boolean; onPress: () => void; disabled?: boolean; icon?: IconName }) {
- return <Pressable accessibilityRole={selected === undefined ? 'button' : 'checkbox'} accessibilityLabel={title} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
+export function Chip({ title, selected, onPress, disabled = false, icon, accessibilityLabel }: { title: string; selected?: boolean; onPress: () => void; disabled?: boolean; icon?: IconName; accessibilityLabel?: string }) {
+ return <Pressable accessibilityRole={selected === undefined ? 'button' : 'checkbox'} accessibilityLabel={accessibilityLabel ?? title} accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
   style={({ pressed }) => [ds.chip, selected && ds.chipSelected, (pressed || disabled) && { opacity: 0.6 }]}>
   {icon || selected ? <Ionicons name={selected ? 'checkmark-circle' : icon!} size={16} color={selected ? '#FFF' : colors.primary} /> : null}
   <Text style={[ds.chipText, selected && { color: '#FFF' }]}>{title}</Text>
@@ -22,6 +22,14 @@ export function Chip({ title, selected, onPress, disabled = false, icon }: { tit
 export function IconButton({ label, icon, onPress, disabled = false }: { label: string; icon: IconName; onPress: () => void; disabled?: boolean }) {
  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
   style={({ pressed }) => [ds.iconButton, (pressed || disabled) && { opacity: 0.5 }]}><Ionicons name={icon} size={20} color={colors.primary} /></Pressable>;
+}
+export function Segmented({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
+ return <View accessibilityRole="tablist" accessibilityLabel={label} style={ds.segments}>
+  {options.map((o) => { const selected = o.value === value;
+   return <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => onChange(o.value)}
+    style={({ pressed }) => [ds.segment, selected && ds.segmentSelected, pressed && !selected && { opacity: 0.6 }]}>
+    <Text style={[ds.segmentText, selected && { color: colors.primary }]}>{o.label}</Text></Pressable>; })}
+ </View>;
 }
 export function Progress({ value, label }: { value: number; label: string }) {
  return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: value }} style={ds.track}>
@@ -38,5 +46,9 @@ export const ds = StyleSheet.create({
  chip: { minHeight: 48, borderRadius: 28, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, paddingHorizontal: 15, paddingVertical: 12, flexDirection: 'row', gap: 7, alignItems: 'center', flexShrink: 1 },
  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary }, chipText: { color: colors.primary, fontFamily: fonts.medium, fontSize: 12, lineHeight: 19, flexShrink: 1 },
  iconButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.warm, justifyContent: 'center', alignItems: 'center' },
+ segments: { flexDirection: 'row', backgroundColor: colors.primarySoft, borderRadius: 12, padding: 4, gap: 4 },
+ segment: { flex: 1, minHeight: 44, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+ segmentSelected: { backgroundColor: colors.surface, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+ segmentText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.muted },
  track: { height: 8, borderRadius: 8, backgroundColor: colors.primarySoft, overflow: 'hidden' }, fill: { height: 8, borderRadius: 8, backgroundColor: colors.marigold },
 });

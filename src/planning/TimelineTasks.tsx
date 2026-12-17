@@ -26,14 +26,14 @@ export function TimelineTasks() {
  const groups = [...new Set(shown.map((e) => e.day?.slice(0,7) ?? 'undated'))];
  const completed = tasks.filter((t) => t.status === 'completed').length;
  const denominator = tasks.filter((t) => !['cancelled','archived'].includes(t.status)).length;
- return <View style={{gap:20}}><Section title="Master planning timeline" detail={`${events.length} visible entries`} />
+ return <View style={{gap:20}}><Section title="All dates" detail={`${events.length} entries`} />
   <View style={ds.row}><Chip title="Timeline list" selected={mode==='list'} icon="list-outline" onPress={() => {setMode('list');setDay('');}} />
    <Chip title="Monthly view" selected={mode==='month'} icon="calendar-outline" onPress={() => {setMode('month');setMonth((events.find((e) => e.day)?.day ?? wedding!.main_date).slice(0,7));setDay('');}} />
    <Chip title="Filter ceremonies" selected={filters} icon="options-outline" onPress={() => setFilters(!filters)} />
   </View>
   {filters ? <Choice label="Timeline ceremony view" value={ceremony} options={[{value:'all',label:'Master wedding timeline'},...ceremonies.map((c) => ({value:c.id,label:c.title}))]} onChange={(id) => {setCeremony(id);setDay('');}} /> : null}
   {loading ? <Notice>Loading your plan…</Notice> : error ? <Notice error>{error}</Notice> : <>
-   <Card style={{backgroundColor:colors.primarySoft,borderWidth:0}}><View style={ds.sectionRow}><View style={{gap:4,flex:1}}><Text style={t.heading}>Your visible planning milestones</Text><Text style={ds.meta}>Active tasks and ceremonies in one place</Text></View><Badge>{completed} / {denominator} tasks complete</Badge></View><Progress value={denominator ? Math.round(completed/denominator*100) : 0} label="Visible planning task completion" /></Card>
+   <Card style={{backgroundColor:colors.primarySoft,borderWidth:0}}><View style={ds.sectionRow}><View style={{gap:4,flex:1}}><Text style={t.heading}>Overall progress</Text><Text style={ds.meta}>Open tasks and ceremonies, in date order</Text></View><Badge>{completed} / {denominator} tasks complete</Badge></View><Progress value={denominator ? Math.round(completed/denominator*100) : 0} label="Visible planning task completion" /></Card>
    {mode === 'month' ? <Card><View style={ds.sectionRow}><IconButton label="Previous month" icon="chevron-back" onPress={() => {setMonth(moveMonth(month,-1));setDay('');}} /><Text style={t.month}>{monthLabel(month)}</Text><IconButton label="Next month" icon="chevron-forward" onPress={() => {setMonth(moveMonth(month,1));setDay('');}} /></View>
     <View onLayout={(e) => setGridWidth(Math.max(336,e.nativeEvent.layout.width))}><ScrollView horizontal showsHorizontalScrollIndicator><View style={{width:gridWidth}}>
      <View style={t.week}>{['M','T','W','T','F','S','S'].map((name,i) => <Text key={i} style={[t.weekday,{width:gridWidth/7}]}>{name}</Text>)}</View>
@@ -47,7 +47,7 @@ export function TimelineTasks() {
     </View></ScrollView></View>
     {day ? <Button secondary title={`Showing ${indianDate(day)} · clear selection`} onPress={() => setDay('')} /> : <Text style={ds.meta}>Tap a day to focus its entries. Dates shown here are not changed.</Text>}
    </Card> : null}
-   {!shown.length ? <Notice>{events.length ? 'No visible entries match this date or month.' : 'Your timeline is ready for a plan. Generate a proposal in Tasks, then add the ceremonies that matter to you below.'}</Notice> : groups.map((group) => <View key={group} style={{gap:14}}><View style={ds.row}><View style={t.monthDot} /><Text style={t.month}>{group==='undated' ? 'Without a deadline' : monthLabel(group)}</Text></View>
+   {!shown.length ? <Notice>{events.length ? 'No visible entries match this date or month.' : 'Nothing dated yet. Get a suggested plan in Tasks and add your ceremonies above, and they will line up here.'}</Notice> : groups.map((group) => <View key={group} style={{gap:14}}><View style={ds.row}><View style={t.monthDot} /><Text style={t.month}>{group==='undated' ? 'Without a deadline' : monthLabel(group)}</Text></View>
     {shown.filter((e) => (e.day?.slice(0,7) ?? 'undated')===group).map((e) => <Card key={`${e.kind}:${e.id}`}><View style={[ds.row,{alignItems:'flex-start'}]}><View style={[t.icon,e.kind==='Ceremony' && {backgroundColor:colors.goldSoft}]}><Ionicons name={e.kind==='Task' ? 'checkbox-outline' : 'calendar-outline'} size={22} color={e.kind==='Task' ? colors.primary : colors.accent} /></View><View style={{flex:1,gap:8}}><Badge tone="warm">{e.task?.category ?? 'Ceremony'}</Badge><Text style={t.title}>{e.title}</Text></View></View>
      <View style={ds.row}><Badge tone={e.task?.date_kind==='confirmed' || e.event ? 'sage' : 'gold'} icon="calendar-outline">{e.task?.date_kind==='planned' ? 'Suggested: ' : ''}{e.day ? indianDate(e.day) : 'No deadline yet'}</Badge><Badge icon="lock-closed-outline" tone="warm">{e.task?.personal ? 'Only you' : spaces.find((s) => s.id === (e.task?.workspace_id ?? e.event?.workspace_id))?.name ?? 'Workspace'}</Badge></View>
      {e.task ? <><View style={ds.sectionRow}><Text style={ds.meta}>Owner: {members.find((m) => m.user_id===e.task!.owner_id)?.profiles.display_name ?? 'Member no longer visible'}</Text><Badge tone={e.task.status==='blocked' ? 'danger' : 'sage'}>{labelStatus(e.task.status)}</Badge></View>
@@ -58,7 +58,6 @@ export function TimelineTasks() {
     </Card>)}
    </View>)}
   </>}
-  <Button title="Open tasks and planning templates" onPress={() => router.push('/tasks')} />
  </View>;
 }
 const t = StyleSheet.create({

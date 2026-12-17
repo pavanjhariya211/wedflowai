@@ -18,7 +18,9 @@ const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
 // the Deploy Previews / Branch deploys contexts only. Production never sets it.
 const originAllowed = (origin: string, env: Record<string, string | undefined>) =>
  origin === PRODUCTION_ORIGIN || (env.WF_ALLOW_PREVIEW_ORIGINS === 'true' && PREVIEW_ORIGIN.test(origin));
-const reply = (status: number, code: string, facts?: unknown) => Response.json(facts ? { source: 'ai', facts } : { code }, { status, headers: { 'Cache-Control': 'no-store' } });
+const reply = (status: number, code: string, facts?: unknown) => Response.json(facts ? { source: 'ai', facts } : { code },
+ { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function handleIntake(request: Request, env: Record<string, string | undefined>, send: typeof fetch = fetch): Promise<Response> {
  if (request.method !== 'POST') return reply(405,'method_not_allowed');
  const origin = request.headers.get('origin');
@@ -28,11 +30,13 @@ export async function handleIntake(request: Request, env: Record<string, string 
  if (!request.headers.get('content-type')?.includes('application/json')) return reply(415,'json_required');
  try {
   // Bound input before JSON parsing; never log a brief, session or model response.
+  if (Number(request.headers.get('content-length') ?? 0) > 8000) return reply(413,'brief_too_long');
   const raw = await request.text(); if (raw.length > 8000) return reply(413,'brief_too_long');
-  const body = JSON.parse(raw) as Record<string, unknown>;
-  if (typeof body.brief !== 'string' || body.brief.length < 1 || body.brief.length > 1500 ||
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(raw) as Record<string, unknown>; } catch { return reply(400,'invalid_intake'); }
+  if (!body || typeof body !== 'object' || typeof body.brief !== 'string' || !body.brief.trim() || body.brief.length > 1500 ||
    typeof body.wedding !== 'string' || typeof body.workspace !== 'string' ||
-   !/^[0-9a-f-]{36}$/i.test(body.wedding) || !/^[0-9a-f-]{36}$/i.test(body.workspace)) return reply(400,'invalid_intake');
+   !uuid.test(body.wedding) || !uuid.test(body.workspace)) return reply(400,'invalid_intake');
   const base = env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/$/,''); const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!base || !SUPABASE_ORIGIN.test(new URL(base).origin) || !key) return reply(503,'planner_not_configured');
   const headers = { apikey: key, Authorization: token, 'Content-Type': 'application/json' };
@@ -45,7 +49,10 @@ export async function handleIntake(request: Request, env: Record<string, string 
    body: JSON.stringify({ p_wedding: body.wedding, p_workspace: body.workspace }), signal: AbortSignal.timeout(10000) });
   if (!quota.ok) {
    const failure = await quota.json().catch(() => ({})) as { code?: string };
-   return reply(failure.code === '54000' ? 429 : 403, failure.code === '54000' ? 'try_later' : 'workspace_access_denied');
+   if (failure.code === '54000') return reply(429,'try_later');
+   if (failure.code === '42501') return reply(403,'workspace_access_denied');
+   if (quota.status === 401) return reply(401,'sign_in_required');
+   return reply(502,'quota_unavailable');
   }
   const response = await send('https://api.openai.com/v1/responses', {
    method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
@@ -64,6 +71,6 @@ export async function handleIntake(request: Request, env: Record<string, string 
   const output = data.output?.flatMap((o) => o.content ?? []).find((c) => c.type === 'output_text')?.text;
   if (!output || output.length > 5000) return reply(502,'ai_unavailable');
   try { return reply(200,'ok',validateFacts(JSON.parse(output))); } catch { return reply(502,'invalid_ai_output'); }
- } catch { return reply(400,'intake_failed'); }
+ } catch { return reply(502,'upstream_unavailable'); } // Timeouts or network failures, never client mistakes.
 }
 export default (request: Request) => handleIntake(request, process.env);

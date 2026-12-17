@@ -12,19 +12,25 @@ export function usePlanning() {
  const service = useMemo(() => supabase ? createPlanningService(supabase) : null, []);
  const [state, setState] = useState<{ id?: string; tasks: Task[] }>({ tasks: [] });
  const [error, setError] = useState(''); const [loading, setLoading] = useState(true);
- const generation = useRef(0);
+ const generation = useRef(0); const loadedFor = useRef<string | undefined>(undefined);
+ // Refreshing a plan that is already on screen stays quiet; only the first load shows loading placeholders.
  const reload = useCallback(async () => {
   const run = ++generation.current;
-  setLoading(true); setError('');
+  if (loadedFor.current !== weddingId) setLoading(true);
+  setError('');
   try {
    const tasks = weddingId && service ? await service.list(weddingId) : [];
-   if (run === generation.current) setState({ id: weddingId, tasks });
+   if (run === generation.current) { setState({ id: weddingId, tasks }); loadedFor.current = weddingId; }
   } catch (e) {
-   if (run === generation.current) { setState({ id: weddingId, tasks: [] }); setError(weddingError(e)); }
+   if (run === generation.current) { setState({ id: weddingId, tasks: [] }); loadedFor.current = undefined; setError(weddingError(e)); }
   } finally { if (run === generation.current) setLoading(false); }
  }, [service, weddingId]);
  useFocusEffect(useCallback(() => { void reload(); return () => { generation.current += 1; }; }, [reload]));
  useEffect(() => () => { generation.current += 1; }, []);
+ // Optimistic local change; the next reload replaces it with the saved row.
+ const patchTask = useCallback((id: string, patch: Partial<Task>) => {
+  setState((current) => current.id === weddingId ? { ...current, tasks: current.tasks.map((t) => t.id === id ? { ...t, ...patch } : t) } : current);
+ }, [weddingId]);
  return { tasks: state.id === weddingId && !weddingFailure && !weddingLoading ? state.tasks : [],
-  loading: loading || weddingLoading || state.id !== weddingId, error: weddingFailure || error, reload, service };
+  loading: loading || weddingLoading || state.id !== weddingId, error: weddingFailure || error, reload, service, patchTask };
 }

@@ -28,3 +28,18 @@ test('empty brief uses rules without an AI request; cancelling a proposal saves 
  await waitFor(()=>expect(screen.getByText('Your proposed wedding plan')).toBeTruthy());
  expect(mockInterpret).not.toHaveBeenCalled();await fireEvent.press(screen.getByText('Cancel proposal'));expect(p.service.plan).not.toHaveBeenCalled();expect(p.onDone).toHaveBeenCalled();
 });
+test('correcting what was understood rebuilds the proposal without another AI request',async()=>{
+ const p=props();mockInterpret.mockResolvedValue({guestCount:300,venueBooked:true,cateringBooked:null,photographyBooked:null,functions:['Reception'],travelNeeded:null});
+ await render(<GuidedPlanner {...p}/>);
+ await fireEvent.changeText(screen.getByLabelText('Your wedding brief (optional)'),'300 guests, venue booked, reception');
+ await fireEvent.press(screen.getByText('Generate my timeline'));
+ await waitFor(()=>expect(screen.getByText('What we understood')).toBeTruthy());
+ expect(screen.getByLabelText('Venue booked').props.accessibilityState.checked).toBe(true);
+ await fireEvent.press(screen.getByLabelText('Venue booked'));
+ await fireEvent.press(screen.getByText('Rebuild proposal with these details'));
+ expect(mockInterpret).toHaveBeenCalledTimes(1);
+ await fireEvent.press(screen.getAllByText(/^Accept plan ·/)[0]!);
+ await waitFor(()=>expect(p.onDone).toHaveBeenCalled());
+ const tasks=(p.service.plan as jest.Mock).mock.calls[0]![0];
+ expect(tasks.some((t:{template_key:string})=>t.template_key==='starter:venue')).toBe(true);
+});

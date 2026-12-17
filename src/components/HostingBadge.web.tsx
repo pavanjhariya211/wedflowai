@@ -16,5 +16,5 @@ export function HostingBadge() {
   observer.observe(document.body,{childList:true,subtree:true});place();
   return () => {observer.disconnect();style.remove();};
  }, []);
- return <div id="wedflow-hosting-footer" ref={host} style={{height:visible ? 56 : 0,flexShrink:0,background:'#FCF7F5'}}/>;
+ return <div id="wedflow-hosting-footer" ref={host} style={{height:visible ? 56 : 0,flexShrink:0,background:'#FFFBF3'}}/>;
 }

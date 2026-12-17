@@ -25,15 +25,24 @@ describe('authentication screens (mocked provider)', () => {
     await fireEvent.changeText(screen.getByLabelText('Password'), 'short');
     await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
     expect(screen.getByText('Enter a valid email address.')).toBeTruthy();
-    expect(screen.getByText('Use at least 12 characters.')).toBeTruthy();
+    expect(screen.getByText('Password needs: at least 8 characters.')).toBeTruthy();
     expect(mockService.register).not.toHaveBeenCalled();
+  });
+  test('registration shows a live checklist of password rules', async () => {
+    await render(<AuthForm mode="register" />);
+    expect(screen.getByLabelText('At least 8 characters: not met yet')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'Shaadi1!');
+    expect(screen.getByLabelText('At least 8 characters: met')).toBeTruthy();
+    expect(screen.getByLabelText('One uppercase letter (A–Z): met')).toBeTruthy();
+    expect(screen.getByLabelText('One number (0–9): met')).toBeTruthy();
+    expect(screen.getByLabelText('One special character (like ! @ # $ %): met')).toBeTruthy();
   });
   test('registration without session shows verification guidance, not signed-in success', async () => {
     mockService.register.mockResolvedValueOnce({ signedIn: false });
     await render(<AuthForm mode="register" />);
     await fireEvent.changeText(screen.getByLabelText('Email'), 'test@example.in');
-    await fireEvent.changeText(screen.getByLabelText('Password'), 'a long password phrase');
-    await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'a long password phrase');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'Shaadi2027!');
+    await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'Shaadi2027!');
     await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText(/Check your email for a verification link/)).toBeTruthy();
     expect(mockRouter.replace).not.toHaveBeenCalled();

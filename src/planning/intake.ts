@@ -18,6 +18,9 @@ export function readBrief(brief: string): IntakeFacts {
   venueBooked: booked('venue'), cateringBooked: booked('caterer|catering'), photographyBooked: booked('photographer|photography'), functions,
   travelNeeded: /\b(?:outstation guests|guest travel|guest accommodation)\b/i.test(brief) ? true : null };
 }
+// Function names come from untrusted model output and become task titles. Allow only short
+// names (letters, spaces, hyphens, apostrophes, ampersands), never links, digits or markup.
+const functionName = /^[\p{L}\p{M}][\p{L}\p{M} '&-]{0,59}$/u;
 export function validateFacts(value: unknown): IntakeFacts {
  if (!value || typeof value !== 'object') throw new Error('Invalid interpretation');
  const v = value as Record<string, unknown>;
@@ -25,8 +28,10 @@ export function validateFacts(value: unknown): IntakeFacts {
   if (v[key] !== null && typeof v[key] !== 'boolean') throw new Error('Invalid fact');
  }
  if (v.guestCount !== null && (typeof v.guestCount !== 'number' || !Number.isInteger(v.guestCount) || v.guestCount < 1 || v.guestCount > 10000)) throw new Error('Invalid guest count');
- if (!Array.isArray(v.functions) || v.functions.length > 10 || v.functions.some((x) => typeof x !== 'string' || !x.trim() || x.length > 60)) throw new Error('Invalid functions');
+ if (!Array.isArray(v.functions) || v.functions.length > 10 || v.functions.some((x) => typeof x !== 'string' || x.length > 60)) throw new Error('Invalid functions');
+ // Drop, rather than trust, any name containing links, digits, punctuation or markup.
+ const functions = [...new Set((v.functions as string[]).map((x) => x.trim().replace(/\s+/g, ' ')))].filter((x) => functionName.test(x));
  return { guestCount: v.guestCount as number | null, venueBooked: v.venueBooked as boolean | null,
   cateringBooked: v.cateringBooked as boolean | null, photographyBooked: v.photographyBooked as boolean | null,
-  travelNeeded: v.travelNeeded as boolean | null, functions: [...new Set(v.functions as string[])].map((x) => x.trim()) };
+  travelNeeded: v.travelNeeded as boolean | null, functions };
 }

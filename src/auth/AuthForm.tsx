@@ -1,14 +1,19 @@
 import { useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { Body, Button, Card, Field, Heading, Notice, Screen } from '../components/ui';
+import { Segmented } from '../components/design';
+import { Pitch } from '../welcome/Pitch';
+import { colors, fonts } from '../theme/tokens';
 import { useAuth } from './AuthProvider';
+import { PasswordRules } from './PasswordRules';
 import { friendlyAuthError } from './errors';
 import { validateAuthForm, type AuthErrors, type AuthMode } from './validation';
 
-const titles = { 'sign-in': 'Welcome back.', register: 'A calmer way to plan.', 'forgot-password': 'Reset your password.' };
+const titles = { 'sign-in': 'Welcome back', register: 'Start planning', 'forgot-password': 'Reset your password.' };
 const subtitles = {
-  'sign-in': 'Sign in to your family’s wedding planning space.',
-  register: 'Create your account to plan your wedding together.',
+  'sign-in': 'Sign in to pick up where your family left off.',
+  register: 'Create your account. Next, you’ll add your wedding date and get a suggested plan.',
   'forgot-password': 'We’ll email you a secure link. Open it on this device.',
 };
 export function AuthForm({ mode }: { mode: AuthMode }) {
@@ -48,7 +53,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     finally { inFlight.current = false; setBusy(false); }
   }
 
-  return <Screen><Heading title={titles[mode]} subtitle={subtitles[mode]} />
+  const { width } = useWindowDimensions();
+  const wide = width >= 960;
+  const form = <>
     {failure ? <Notice error>{failure}</Notice> : null}
     {notice ? <Notice>{notice}</Notice> : null}
     <Card>
@@ -58,16 +65,36 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         secureTextEntry autoCapitalize="none" autoCorrect={false} editable={!busy}
         autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
         textContentType={mode === 'register' ? 'newPassword' : 'password'} /> : null}
-      {mode === 'register' ? <><Body>Use at least 12 characters. A few memorable words work well.</Body>
+      {mode === 'register' ? <><PasswordRules password={password} />
         <Field label="Confirm password" value={confirmPassword} onChangeText={setConfirmPassword} error={errors.confirmPassword}
           secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="new-password" textContentType="newPassword" editable={!busy} /></> : null}
       <Button title={mode === 'register' ? 'Create account' : mode === 'forgot-password' ? 'Send reset link' : 'Sign in'}
         onPress={() => { void submit(); }} busy={busy} disabled={!service} />
     </Card>
-    {mode === 'sign-in' ? <>
-      <Button secondary title="Create an account" onPress={() => router.push('/auth/register')} disabled={busy} />
-      <Button secondary title="Forgot password?" onPress={() => router.push('/auth/forgot-password')} disabled={busy} />
-      <Button secondary title="Resend verification email" onPress={() => { void submit(true); }} disabled={busy || !service} />
-    </> : <Button secondary title="Back to sign in" onPress={() => router.replace('/auth/sign-in')} disabled={busy} />}
-  </Screen>;
+    {mode === 'sign-in' ? <View style={a.links}>
+      <TextLink title="Forgot password?" onPress={() => router.push('/auth/forgot-password')} disabled={busy} />
+      <TextLink title="Resend verification email" onPress={() => { void submit(true); }} disabled={busy || !service} />
+    </View> : mode === 'register' ? <Body>Already have an account? Use the Sign in tab above.</Body>
+      : <Button secondary title="Back to sign in" onPress={() => router.replace('/auth/sign-in')} disabled={busy} />}
+  </>;
+  if (mode === 'forgot-password') return <Screen><Heading title={titles[mode]} subtitle={subtitles[mode]} />{form}</Screen>;
+  const panel = <View style={{ gap: 18 }}>
+    <Segmented label="Sign in or create an account" value={mode} onChange={(next) => { if (next !== mode && !busy) router.replace(next === 'register' ? '/auth/register' : '/auth/sign-in'); }}
+      options={[{ value: 'sign-in', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} />
+    <View style={{ gap: 6 }}><Text accessibilityRole="header" style={a.title}>{titles[mode]}</Text><Body>{subtitles[mode]}</Body></View>
+    {form}
+  </View>;
+  return <Screen wide>{wide ? <View style={a.split}><Pitch /><View style={a.formColumn}>{panel}</View></View> : <><Pitch compact />{panel}</>}</Screen>;
 }
+function TextLink({ title, onPress, disabled }: { title: string; onPress: () => void; disabled?: boolean }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={disabled} onPress={onPress} hitSlop={8}
+    style={({ pressed }) => [a.link, (pressed || disabled) && { opacity: 0.6 }]}><Text style={a.linkText}>{title}</Text></Pressable>;
+}
+const a = StyleSheet.create({
+  split: { flexDirection: 'row', gap: 40, alignItems: 'stretch', paddingTop: 16 },
+  formColumn: { width: 420, justifyContent: 'center' },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, color: colors.text },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 },
+  link: { minHeight: 44, justifyContent: 'center' },
+  linkText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primary },
+});
