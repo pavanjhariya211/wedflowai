@@ -74,6 +74,7 @@ test('legal pages cover the DPDP essentials', () => {
  const text = JSON.stringify(privacy);
  for (const phrase of ['Grievance Officer', 'Data Protection Board of India', 'Download my data', 'Nominate', 'OpenAI', 'Tokyo', '18']) expect(text).toContain(phrase);
  expect(JSON.stringify(terms)).toContain('Grievance Officer');
- // Placeholders are allowed but must use the «…» marker so they are highlighted and easy to find.
- expect(PLACEHOLDER.test(text)).toBe(true);
+ // Every founder detail is filled in: no «…» placeholder may remain on the live pages.
+ expect(PLACEHOLDER.test(text)).toBe(false);
+ expect(PLACEHOLDER.test(JSON.stringify(terms))).toBe(false);
 });
