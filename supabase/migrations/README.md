@@ -13,3 +13,8 @@ The cloud-only runner uses the secure SUPABASE_ACCESS_TOKEN binding:
 Do not edit already applied SQL, reset a database or run these helpers against
 production. Append a new migration for subsequent changes. No administrative
 credential belongs in the mobile app or a committed environment file.
+
+Local testing without any Supabase project: `scripts/local-db-test.sh` starts a throwaway
+PostgreSQL cluster (15 or newer) with a stub of Supabase's `auth` schema and default grants,
+applies every migration and runs every `supabase/tests/*.sql` file in one rolled-back
+transaction. Run it before any migration is applied to the live project.

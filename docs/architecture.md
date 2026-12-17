@@ -185,7 +185,7 @@ fallback. It does not establish that live AI is working.
 
 ## November 5 — standalone theme preview
 
-`public/design-preview/` is a static, script-free gallery exported alongside the
+`docs/design-preview/` (formerly `public/design-preview/`, no longer deployed) is a static, script-free gallery once exported alongside the
 SPA. Local PNGs and a PDF provide browser-accessible alternatives to broken chat
 attachments. It makes no Auth, database or AI requests; existing app routes and
 runtime components are unchanged.

@@ -44,3 +44,28 @@ test('a permission failure clears cached data and exposes a retryable error', as
   expect(result.current.error).toContain('Access denied');
   expect(result.current.loading).toBe(false);
 });
+test('refreshing the wedding already on screen does not blank it with a loading state', async () => {
+  const { result } = await renderHook(useWedding, { wrapper: WeddingProvider });
+  await act(async () => { await result.current.reload(); });
+  let resolve!: (value: unknown) => void;
+  mockService.weddings.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  let refresh!: Promise<void>;
+  await act(async () => { refresh = result.current.reload(); });
+  expect(result.current.loading).toBe(false);
+  expect(result.current.wedding?.id).toBe('first');
+  await act(async () => { resolve([first]); await refresh; });
+  expect(result.current.loading).toBe(false);
+});
+test('switching to another wedding shows loading until it arrives', async () => {
+  mockService.weddings.mockResolvedValue([first, second]);
+  const { result } = await renderHook(useWedding, { wrapper: WeddingProvider });
+  await act(async () => { await result.current.reload(); });
+  let resolve!: (value: unknown) => void;
+  mockService.weddings.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  let refresh!: Promise<void>;
+  await act(async () => { refresh = result.current.reload('second'); });
+  expect(result.current.loading).toBe(true);
+  await act(async () => { resolve([first, second]); await refresh; });
+  expect(result.current.wedding?.id).toBe('second');
+  expect(result.current.loading).toBe(false);
+});
