@@ -41,6 +41,7 @@ export function createWeddingService(client: SupabaseClient) {
     },
     async unshareCeremony(c: Ceremony, workspace: string) { await rpc('wf_unshare_ceremony', { p_id: c.id, p_version: c.version, p_workspace: workspace }); },
     async shareCeremony(c: Ceremony) { await rpc('wf_share_ceremony', { p_id: c.id, p_version: c.version }); },
+    async deleteWedding(id: string, title: string) { await rpc('wf_delete_wedding', { p_id: id, p_title: title.trim() }); },
     async deleteCeremony(c: Ceremony) { await rpc('wf_delete_ceremony', { p_id: c.id, p_version: c.version }); },
     async invite(workspace: string, email: string, role: Role): Promise<string> {
       return await rpc('wf_invite', { p_workspace: workspace, p_email: email.trim(), p_role: role }) as string;

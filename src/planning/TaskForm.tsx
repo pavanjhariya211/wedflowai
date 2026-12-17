@@ -41,6 +41,18 @@ export function TaskForm({ task, service, onDone }: { task?: Task; service: Retu
    ]);
   } else { void save(next); }
  }
+ function confirmDelete() {
+  if (!task) return;
+  Alert.alert('Delete this task?', `"${task.title}" and its history will be removed for everyone who can see it. This cannot be undone. To keep a record instead, set its status to Archived.`, [
+   { text: 'Keep task', style: 'cancel' }, { text: 'Delete task', style: 'destructive', onPress: () => { void remove(task); } },
+  ]);
+ }
+ async function remove(target: Task) {
+  if (locked.current) return; locked.current = true; setBusy(true); setFailure('');
+  try { await service.remove(target); onDone(); }
+  catch (e) { setFailure(weddingError(e)); }
+  finally { locked.current = false; setBusy(false); }
+ }
  return <Card><Body>{task ? 'Edit task' : 'Create a task'}</Body>{failure ? <Notice error>{failure}</Notice> : null}
   <Field label="Task name" value={draft.title} onChangeText={(v) => change('title', v)} editable={!busy} />
   <Field label="Category (custom names welcome)" value={draft.category} onChangeText={(v) => change('category', v)} editable={!busy} />
@@ -60,5 +72,6 @@ export function TaskForm({ task, service, onDone }: { task?: Task; service: Retu
   {ceremonies.filter((c) => c.workspace_id === draft.workspace_id || spaces.find((s) => s.id === c.workspace_id)?.kind === 'shared').map((c) => <Button secondary key={c.id} title={`${draft.ceremony_ids.includes(c.id) ? '✓ ' : '+ '}${c.title}`}
    disabled={busy} onPress={() => change('ceremony_ids', draft.ceremony_ids.includes(c.id) ? draft.ceremony_ids.filter((id) => id !== c.id) : [...draft.ceremony_ids, c.id])} />)}
   <Button title="Save task" busy={busy} onPress={submit} /><Button secondary title="Cancel" disabled={busy} onPress={onDone} />
+  {task ? <Button secondary title="Delete task" accessibilityLabel={`Delete ${task.title}`} disabled={busy} onPress={confirmDelete} /> : null}
  </Card>;
 }

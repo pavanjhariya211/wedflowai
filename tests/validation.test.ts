@@ -10,8 +10,13 @@ describe('authentication input validation', () => {
     expect(validateAuthForm('sign-in', { email: ' user@example.in ', password: 'old', confirmPassword: '' })).toEqual({});
   });
   test('registration rejects short and mismatched passwords', () => {
-    expect(validateAuthForm('register', { email: 'user@example.in', password: 'short', confirmPassword: 'different' }))
+    expect(validateAuthForm('register', { email: 'user@example.in', password: 'short', confirmPassword: 'different', agreed: true }))
       .toEqual({ password: 'Password needs: at least 8 characters.', confirmPassword: 'Passwords do not match.' });
+  });
+  test('registration needs age and terms consent', () => {
+    expect(validateAuthForm('register', { email: 'user@example.in', password: 'Shaadi1!', confirmPassword: 'Shaadi1!' }))
+      .toEqual({ agreed: expect.stringMatching(/18 or older/) });
+    expect(validateAuthForm('register', { email: 'user@example.in', password: 'Shaadi1!', confirmPassword: 'Shaadi1!', agreed: true })).toEqual({});
   });
   test('reset email does not require a password', () => {
     expect(validateAuthForm('forgot-password', { email: 'user@example.in', password: '', confirmPassword: '' })).toEqual({});

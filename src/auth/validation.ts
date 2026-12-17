@@ -1,5 +1,5 @@
 export type AuthMode = 'sign-in' | 'register' | 'forgot-password';
-export type AuthFields = { email: string; password: string; confirmPassword: string };
+export type AuthFields = { email: string; password: string; confirmPassword: string; agreed?: boolean };
 export type AuthErrors = Partial<Record<keyof AuthFields, string>>;
 
 export function validateAuthForm(mode: AuthMode, fields: AuthFields): AuthErrors {
@@ -9,6 +9,7 @@ export function validateAuthForm(mode: AuthMode, fields: AuthFields): AuthErrors
   }
   if (mode === 'sign-in' && !fields.password) errors.password = 'Enter your password.';
   if (mode === 'register') Object.assign(errors, validateNewPassword(fields.password, fields.confirmPassword));
+  if (mode === 'register' && !fields.agreed) errors.agreed = 'Please confirm you are 18 or older and agree to the Terms and Privacy Policy.';
   return errors;
 }
 

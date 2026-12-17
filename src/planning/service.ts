@@ -15,6 +15,7 @@ export function createPlanningService(client: SupabaseClient) {
   },
   save: (task: TaskInput, version: number | null = null) => rpc('wf_task_save', { p_task: task, p_version: version }),
   plan: (tasks: TaskInput[]) => rpc('wf_task_plan', { p_tasks: tasks }),
+  remove: (task: Pick<Task, 'id' | 'version'>) => rpc('wf_task_delete', { p_id: task.id, p_version: task.version }),
  };
 }
 export function taskInput(task: Task): TaskInput {
