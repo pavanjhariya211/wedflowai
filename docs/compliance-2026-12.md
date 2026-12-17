@@ -33,11 +33,12 @@ Migration `202612180001_data_rights.sql`, tests in `supabase/tests/data_rights.s
   moves to that admin. "Created by" / "changed by" columns become null. Their unused invitations
   are revoked.
 
-## Placeholders only the founder can fill
+## Operator details
 
-All in `src/legal/details.ts`, shown highlighted on the live pages until replaced:
-operator legal name, address for notices, contact email, Grievance Officer name and email,
-city for courts.
+In `src/legal/details.ts`, supplied by the founder on 17 Dec 2026: operator Pavan Jhariya,
+address for notices in Dewas (Madhya Pradesh), Grievance Officer Pavan Jhariya, courts at
+Dewas, contact and grievance email airefrd@gmail.com ("for now"; must stay an inbox the
+founder reads). Any value written as «…» is shown highlighted as a placeholder.
 
 ## Open
 
