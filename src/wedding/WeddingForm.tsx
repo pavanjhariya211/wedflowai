@@ -43,7 +43,7 @@ export function WeddingForm({ wedding, onDone, onCancel }: { wedding?: Wedding; 
     {field('title', 'Wedding name', 'e.g. Our wedding')}
     {field('date', 'Wedding date', 'DD/MM/YYYY')}{field('start', 'Planning start date', 'DD/MM/YYYY')}
     {field('city', 'City (optional)')}{field('budget', 'Shared wedding budget in ₹ (optional)', 'e.g. 500000', true)}
-    <Body>The wedding budget entered here is visible to accepted wedding members. Private purchase amounts will have separate permissions.</Body>
+    <Body>The wedding budget entered here is visible to accepted wedding members.</Body>
     <Choice label="Celebration format" value={draft.format} options={[{ value: 'single', label: 'One wedding day' }, { value: 'multi', label: 'Multiple days / functions' }]} onChange={(format) => setDraft({ ...draft, format })} disabled={busy} />
     {!wedding ? <>
       <Choice label="Family collaboration" value={draft.mode} options={[{ value: 'shared', label: 'One shared workspace' }, { value: 'separate', label: 'Separate families with a shared overview' }]} onChange={(mode) => setDraft({ ...draft, mode })} disabled={busy} />

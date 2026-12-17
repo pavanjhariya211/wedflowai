@@ -50,7 +50,7 @@ export default function Settings() {
     </Card>
     <Card><Section title="About Wedflow" />
       <Body>Wedflow helps your families plan one wedding together: a suggested task plan, every ceremony on one timeline, and shared or private family spaces.</Body>
-      <Body>Coming later: shopping lists and budget tracking, reminders, and automatic rescheduling.</Body>
+      <Body>Coming later: budget tracking, reminders, and automatic rescheduling.</Body>
       <Button secondary title="See the sample wedding" onPress={() => router.push('/demo')} />
     </Card>
   </Screen>;
