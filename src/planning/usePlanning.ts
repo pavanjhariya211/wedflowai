@@ -6,7 +6,6 @@ import { weddingError } from '../wedding/validation';
 import type { Task } from './models';
 import { createPlanningService } from './service';
 import { takePrefetchedTasks } from './prefetch';
-import { withTimeout } from '../lib/timeout';
 
 export function usePlanning() {
  const { wedding, error: weddingFailure, loading: weddingLoading } = useWedding();
@@ -23,7 +22,7 @@ export function usePlanning() {
   setError('');
   try {
    // A first load can use the read the wedding loader already started; refreshes always read afresh.
-   const tasks = weddingId && service ? await ((first ? takePrefetchedTasks(weddingId) : undefined) ?? withTimeout(service.list(weddingId))) : [];
+   const tasks = weddingId && service ? await ((first ? takePrefetchedTasks(weddingId) : undefined) ?? service.list(weddingId)) : [];
    if (run === generation.current) { setState({ id: weddingId, tasks }); loadedFor.current = weddingId; }
   } catch (e) {
    if (run === generation.current) { setState({ id: weddingId, tasks: [] }); loadedFor.current = undefined; setError(weddingError(e)); }

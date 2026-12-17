@@ -55,7 +55,8 @@
     "smoke:metro": "node scripts/smoke-metro.mjs",
     "check:supabase": "node --use-env-proxy scripts/check-supabase.mjs",
     "export:web": "expo export --platform web --max-workers 2",
-    "test:planner-api": "node --test tests/planner-api.test.mjs"
+    "test:planner-api": "node --test tests/planner-api.test.mjs",
+    "test:db": "bash scripts/local-db-test.sh"
   },
   "private": true,
   "engines": {

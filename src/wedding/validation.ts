@@ -64,7 +64,6 @@ export function weddingError(error: unknown): string {
   if (value?.code === '42501') return 'Access denied, membership changed, or the invitation is invalid. Check the invited email and refresh.';
   if (value?.code === '23514') return 'Check the values. A workspace must keep at least one admin.';
   if (value?.code === '23505') return 'This record already exists. Refresh to see the latest version.';
-  if (value?.name === 'TimeoutError') return 'This is taking too long. Check your connection and try again.';
   if (value?.name === 'TypeError' || value?.code === '') return 'Could not connect. Check your network and try again.';
   return 'Could not save this change. Check your connection and refresh before trying again.';
 }

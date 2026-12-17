@@ -1,6 +1,6 @@
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/auth/AuthProvider';
@@ -36,4 +36,20 @@ export default function RootLayout() {
   });
   if (!loaded && !fontError) return null;
   return <SafeAreaProvider><AuthProvider><StatusBar style="dark" /><View style={{flex:1}}><Navigation /><HostingBadge /></View></AuthProvider></SafeAreaProvider>;
+}
+
+// Shown instead of a blank page if a screen crashes while rendering. Kept free of fonts and
+// providers so it still works when those are what failed. Never shows the raw error.
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const action = (label: string, onPress: () => void, primary = false) => <Pressable accessibilityRole="button" onPress={onPress}
+    style={{ minHeight: 48, borderRadius: 14, paddingHorizontal: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: primary ? colors.primary : colors.surface, borderWidth: 1, borderColor: colors.primary }}>
+    <Text style={{ color: primary ? colors.onPrimary : colors.primary, fontSize: 16, fontWeight: '600' }}>{label}</Text></Pressable>;
+  return <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center', padding: 32 }}>
+    <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', gap: 16 }}>
+      <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '600', color: colors.text }}>Something went wrong on this screen.</Text>
+      <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted }}>Your saved plan is safe. Try again, or go back to the home screen. If it keeps happening, tell us with Send feedback.</Text>
+      {action('Try again', () => { void retry(); }, true)}
+      {action('Go to home', () => { router.replace('/'); })}
+    </View>
+  </View>;
 }

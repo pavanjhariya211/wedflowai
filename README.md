@@ -283,12 +283,10 @@ without exposing provider messages or keys.
 
 ## Theme mockup preview
 
-The standalone `/design-preview/` page compares the Berry & Marigold and
-Indigo & Coral concepts, with original PNG downloads and a two-page PDF.
-Browser link: https://wedflowai.netlify.app/design-preview/
-Source files live in `public/design-preview/` and are copied by the web export.
-The gallery uses illustrative sample content and no authentication, external
-assets or scripts. It does not apply either theme to the working app.
+The old theme comparison gallery (Berry & Marigold vs Indigo & Coral) now lives in
+`docs/design-preview/`. It was removed from the live site on 17 December 2026: the theme
+choice was settled (Sindoor & Ivory), and the public page served 6.5 MB of internal
+mockups at `/design-preview/` to anyone. Open `docs/design-preview/index.html` locally to view it.
 
 ## November 5 — approved Berry & Marigold implementation
 
