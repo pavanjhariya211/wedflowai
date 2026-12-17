@@ -5,6 +5,8 @@ import { useWedding } from '../wedding/WeddingProvider';
 import { weddingError } from '../wedding/validation';
 import type { Task } from './models';
 import { createPlanningService } from './service';
+import { takePrefetchedTasks } from './prefetch';
+import { withTimeout } from '../lib/timeout';
 
 export function usePlanning() {
  const { wedding, error: weddingFailure, loading: weddingLoading } = useWedding();
@@ -16,10 +18,12 @@ export function usePlanning() {
  // Refreshing a plan that is already on screen stays quiet; only the first load shows loading placeholders.
  const reload = useCallback(async () => {
   const run = ++generation.current;
-  if (loadedFor.current !== weddingId) setLoading(true);
+  const first = loadedFor.current !== weddingId;
+  if (first) setLoading(true);
   setError('');
   try {
-   const tasks = weddingId && service ? await service.list(weddingId) : [];
+   // A first load can use the read the wedding loader already started; refreshes always read afresh.
+   const tasks = weddingId && service ? await ((first ? takePrefetchedTasks(weddingId) : undefined) ?? withTimeout(service.list(weddingId))) : [];
    if (run === generation.current) { setState({ id: weddingId, tasks }); loadedFor.current = weddingId; }
   } catch (e) {
    if (run === generation.current) { setState({ id: weddingId, tasks: [] }); loadedFor.current = undefined; setError(weddingError(e)); }

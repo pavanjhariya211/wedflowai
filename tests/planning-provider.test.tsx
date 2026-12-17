@@ -41,3 +41,13 @@ test('refreshing a plan already on screen keeps it visible instead of showing lo
  await act(async () => { later.resolve([{ id: 'one' }, { id: 'two' }]); await pending; });
  expect(result.current.tasks).toHaveLength(2);
 });
+test('a first load uses the task read the wedding loader already started', async () => {
+ const { prefetchTasks } = jest.requireActual<typeof import('../src/planning/prefetch')>('../src/planning/prefetch');
+ prefetchTasks('a', () => Promise.resolve([{ id: 'early' }] as never));
+ const { result } = await renderHook(usePlanning);
+ await waitFor(() => expect(result.current.tasks).toEqual([{ id: 'early' }]));
+ expect(mockList).not.toHaveBeenCalled();
+ mockList.mockResolvedValueOnce([{ id: 'fresh' }]);
+ await act(async () => { await result.current.reload(); });
+ expect(result.current.tasks).toEqual([{ id: 'fresh' }]);
+});
