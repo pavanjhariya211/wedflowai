@@ -28,7 +28,8 @@
     # injected script cannot load code or send a stolen session anywhere else.
     # 'unsafe-inline' in script-src is only for Netlify's edge-injected "Powered by Netlify" badge.
     # If that badge is switched off in Netlify, remove 'unsafe-inline' from script-src.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://kyoabyflvstsvvenmcot.supabase.co wss://kyoabyflvstsvvenmcot.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    # app.netlify.com in frame-src is for Netlify's own badge and deploy-preview toolbar frames.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://kyoabyflvstsvvenmcot.supabase.co wss://kyoabyflvstsvvenmcot.supabase.co; worker-src 'self' blob:; frame-src 'self' https://app.netlify.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
 # Expo writes content-hashed bundles, so they can be cached for a year safely.
 [[headers]]
