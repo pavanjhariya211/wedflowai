@@ -56,6 +56,6 @@ export const styles = StyleSheet.create({
  secondaryButton: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
  secondaryText: { color: colors.primary }, dim: { opacity: 0.6 }, pressed: { transform: [{ scale: 0.98 }] },
  field: { gap: 9 }, label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text },
- input: { fontFamily: fonts.body, backgroundColor: colors.surface, minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 15, color: colors.text, fontSize: 16, lineHeight: 25 },
+ input: { fontFamily: fonts.body, backgroundColor: colors.surface, minHeight: 52, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 12, padding: 15, color: colors.text, fontSize: 16, lineHeight: 25 },
  invalidInput: { borderColor: colors.error }, loading: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },
 });
