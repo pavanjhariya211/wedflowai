@@ -17,18 +17,22 @@ export function WeddingProvider({ children }: PropsWithChildren) {
   const selected = useRef<string | undefined>(undefined);
   const generation = useRef(0);
   const alive = useRef(true);
+  const loaded = useRef(false);
   const reload = useCallback(async (id?: string) => {
     if (!service) { setLoading(false); return; }
     const run = ++generation.current;
-    setLoading(true); setError('');
+    // Only a first load or a switch to another wedding blanks the screen. A refresh of the wedding
+    // already on screen stays quiet, so focus or app-resume refreshes never wipe a half-filled form.
+    if (!loaded.current || (id && id !== selected.current)) setLoading(true);
+    setError('');
     if (id) selected.current = id;
     try {
       const weddings = await service.weddings();
       const wedding = weddings.find((w) => w.id === selected.current) ?? weddings[0] ?? null;
       const details = wedding ? await service.details(wedding.id) : { spaces: [], ceremonies: [], members: [], invitations: [] };
-      if (alive.current && generation.current === run) { selected.current = wedding?.id; setSnapshot({ weddings, wedding, ...details }); }
+      if (alive.current && generation.current === run) { selected.current = wedding?.id; loaded.current = true; setSnapshot({ weddings, wedding, ...details }); }
     } catch (failure) {
-      if (alive.current && generation.current === run) { setSnapshot(empty); setError(weddingError(failure)); }
+      if (alive.current && generation.current === run) { loaded.current = false; setSnapshot(empty); setError(weddingError(failure)); }
     } finally { if (alive.current && generation.current === run) setLoading(false); }
   }, [service]);
   const cancelLoads = useCallback(() => { alive.current = false; generation.current += 1; }, []);

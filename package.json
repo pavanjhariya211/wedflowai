@@ -56,7 +56,8 @@
     "check:supabase": "node --use-env-proxy scripts/check-supabase.mjs",
     "export:web": "expo export --platform web --max-workers 2",
     "test:planner-api": "node --test tests/planner-api.test.mjs",
-    "test:scripts": "python3 -m unittest discover -s tests -p 'test_*.py'"
+    "test:scripts": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:db": "bash scripts/local-db-test.sh"
   },
   "private": true,
   "engines": {
