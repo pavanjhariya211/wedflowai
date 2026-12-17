@@ -1,4 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { MINIMUM_AGE, PRIVACY_VERSION, TERMS_VERSION } from '../legal/details';
+
+// Kept on the account (Supabase user metadata) as the record of what the person agreed to.
+export function signUpConsent(now = new Date()) {
+  return { terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION, minimum_age: MINIMUM_AGE, age_confirmed: true, accepted_at: now.toISOString() };
+}
 
 export function createAuthService(client: SupabaseClient, redirectUrl: string) {
   return {
@@ -9,7 +15,7 @@ export function createAuthService(client: SupabaseClient, redirectUrl: string) {
     async register(email: string, password: string) {
       const { data, error } = await client.auth.signUp({
         email: email.trim(), password,
-        options: { emailRedirectTo: redirectUrl },
+        options: { emailRedirectTo: redirectUrl, data: { consent: signUpConsent() } },
       });
       if (error) throw error;
       return { signedIn: Boolean(data.session) };

@@ -7,7 +7,7 @@ export type Task = {
  template_key: string | null; version: number; task_ceremonies: { ceremony_id: string }[];
 };
 export type TaskInput = Omit<Task, 'version' | 'wedding_id' | 'task_ceremonies'> & { ceremony_ids: string[] };
-export type TaskHistory = { id: string; actor_id: string; created_at: string; old_values: Task | null; new_values: Task };
+export type TaskHistory = { id: string; actor_id: string | null; created_at: string; old_values: Task | null; new_values: Task };
 export const labelStatus = (status: string) => status.replaceAll('_', ' ');
 export const categories = ['Wedding dates and ceremonies', 'Venue and facilities', 'Food and catering', 'Decoration and setup',
  'Gold and jewellery', 'Clothing and accessories', 'Shopping and gifts', 'Guests and invitations',

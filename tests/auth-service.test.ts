@@ -25,7 +25,8 @@ describe('Supabase authentication adapter (mocked service responses)', () => {
   test('registration without a session requires email verification', async () => {
     const { auth, service } = setup();
     expect(await service.register('user@example.in', 'long passphrase')).toEqual({ signedIn: false });
-    expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ options: { emailRedirectTo: 'wedflow://auth/callback' } }));
+    expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ options: { emailRedirectTo: 'wedflow://auth/callback',
+      data: { consent: expect.objectContaining({ age_confirmed: true, minimum_age: 18, terms_version: expect.any(String), privacy_version: expect.any(String), accepted_at: expect.any(String) }) } } }));
   });
   test('registration with a real returned session can continue', async () => {
     const { auth, service } = setup();

@@ -12,8 +12,8 @@ jest.mock('../src/wedding/WeddingProvider', () => ({ useWedding: () => ({
  members: [{ user_id: 'owner', workspace_id: 'family', role: 'admin', profiles: { display_name: 'Planner' } }],
 }) }));
 function setup() {
- const save = jest.fn().mockResolvedValue(undefined), plan = jest.fn().mockResolvedValue(undefined);
- return { save, plan, service: { save, plan } as unknown as ReturnType<typeof createPlanningService>, onDone: jest.fn() };
+ const save = jest.fn().mockResolvedValue(undefined), plan = jest.fn().mockResolvedValue(undefined), remove = jest.fn().mockResolvedValue(undefined);
+ return { save, plan, remove, service: { save, plan, remove } as unknown as ReturnType<typeof createPlanningService>, onDone: jest.fn() };
 }
 test('custom task invalid date blocks saving, valid task saves a real scoped payload', async () => {
  const p = setup(); await render(<TaskForm {...p} />);
@@ -34,6 +34,18 @@ test('changing deadline needs confirmation and cancellation does not save', asyn
  await render(<TaskForm {...p} task={task} />);
  await fireEvent.changeText(screen.getByLabelText('Deadline (optional)'), '02/12/2027'); await fireEvent.press(screen.getByText('Save task'));
  expect(alert).toHaveBeenCalled(); expect(p.save).not.toHaveBeenCalled(); alert.mockRestore();
+});
+test('deleting a task asks first and only deletes after confirmation', async () => {
+ const p = setup(); let buttons: import('react-native').AlertButton[] = [];
+ const alert = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, b) => { buttons = b ?? []; });
+ const task = { id: 'task', wedding_id: 'wedding', workspace_id: 'family', title: 'Venue', category: 'Venue', notes: '', planned_start: null, due_date: null, personal: false,
+ owner_id: 'owner', status: 'not_started', priority: 'normal', date_kind: 'planned', template_key: null, version: 3, task_ceremonies: [] } as Task;
+ await render(<TaskForm {...p} task={task} />);
+ await fireEvent.press(screen.getByLabelText('Delete Venue'));
+ expect(alert).toHaveBeenCalled(); expect(p.remove).not.toHaveBeenCalled();
+ (buttons.find((b) => b.text === 'Delete task')!.onPress as () => void)();
+ await waitFor(() => expect(p.onDone).toHaveBeenCalled());
+ expect(p.remove).toHaveBeenCalledWith(task); alert.mockRestore();
 });
 test('template preview saves nothing until approval; excluded and renamed suggestions are respected', async () => {
  const p = setup(); await render(<PlanPreview {...p} workspace="family" tasks={[]} />);

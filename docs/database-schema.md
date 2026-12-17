@@ -114,10 +114,9 @@ last-admin preservation, canonical sharing/withdrawal, and private audit access.
 All fixtures are rolled back. A separate hosted HTTP smoke uses real signed-in
 temporary Auth users and cleans up their wedding and accounts.
 
-Task/expense personal visibility, dependencies, proposal approvals, notifications,
-account deletion/export and retention are not implemented by these migrations.
-Auth user deletion needs an application data lifecycle because profile references
-protect active wedding records. Do not claim this is a complete launch schema.
+Task/expense personal visibility, dependencies, proposal approvals and notifications
+are not implemented. Account deletion, data export, wedding and task deletion were added
+in 202612180001_data_rights.sql (lifecycle in docs/compliance-2026-12.md). Do not claim this is a complete launch schema.
 
 ## October 23 Android preview setup
 

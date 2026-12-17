@@ -28,6 +28,16 @@ describe('authentication screens (mocked provider)', () => {
     expect(screen.getByText('Password needs: at least 8 characters.')).toBeTruthy();
     expect(mockService.register).not.toHaveBeenCalled();
   });
+  test('registration needs the age and terms box ticked', async () => {
+    await render(<AuthForm mode="register" />);
+    await fireEvent.changeText(screen.getByLabelText('Email'), 'test@example.in');
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'Shaadi2027!');
+    await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'Shaadi2027!');
+    await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByText(/Please confirm you are 18 or older/)).toBeTruthy();
+    expect(mockService.register).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeTruthy();
+  });
   test('registration shows a live checklist of password rules', async () => {
     await render(<AuthForm mode="register" />);
     expect(screen.getByLabelText('At least 8 characters: not met yet')).toBeTruthy();
@@ -43,6 +53,7 @@ describe('authentication screens (mocked provider)', () => {
     await fireEvent.changeText(screen.getByLabelText('Email'), 'test@example.in');
     await fireEvent.changeText(screen.getByLabelText('Password'), 'Shaadi2027!');
     await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'Shaadi2027!');
+    await fireEvent.press(screen.getByRole('checkbox', { name: /18 or older/ }));
     await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText(/Check your email for a verification link/)).toBeTruthy();
     expect(mockRouter.replace).not.toHaveBeenCalled();
