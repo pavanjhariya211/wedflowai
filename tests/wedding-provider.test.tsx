@@ -4,6 +4,7 @@ import { WeddingProvider, useWedding } from '../src/wedding/WeddingProvider';
 const mockService = { weddings: jest.fn(), details: jest.fn() };
 jest.mock('../src/lib/supabase', () => ({ supabase: {} }));
 jest.mock('../src/wedding/service', () => ({ createWeddingService: () => mockService }));
+jest.mock('../src/planning/service', () => ({ createPlanningService: () => ({ list: jest.fn(() => Promise.resolve([])) }) }));
 const first = { id: 'first', title: 'First wedding' };
 const second = { id: 'second', title: 'Second wedding' };
 const details = { spaces: [], ceremonies: [], members: [], invitations: [] };
