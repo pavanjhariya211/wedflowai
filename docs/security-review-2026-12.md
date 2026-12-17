@@ -36,8 +36,9 @@ Supabase's `auth` schema and Supabase's default grants. Nothing was run against 
    violations). If the badge is turned off in Netlify (Project configuration > General), remove
    `'unsafe-inline'` from `script-src` for full protection.
 2. **Supabase Auth settings.** The 8+ characters, uppercase, number and symbol password rule
-   is only enforced in the app. Set the same minimum length and character rules, and turn on
-   leaked-password protection, in Supabase > Authentication > Policies so the API enforces them too.
+   is only fully enforced in the app. In Supabase > Authentication, keep the minimum length at 8
+   and turn on leaked-password protection. Leave "required characters" at none, because
+   Supabase's symbol option also forces a lowercase letter, which the app does not ask for.
    Keep "Confirm email" on: invitation acceptance relies on the account's email being real.
 3. **Dependencies.** `npm audit` reports critical and high issues in build tools only
    (`@expo/cli`, `cross-spawn`, `node-forge`, `ws`, `zod`) and in `react-server-dom-webpack`.
