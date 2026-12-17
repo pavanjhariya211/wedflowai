@@ -51,8 +51,14 @@ describe('Supabase authentication adapter (mocked service responses)', () => {
     const { auth, service } = setup();
     await service.updatePassword('new password phrase');
     expect(auth.updateUser).toHaveBeenCalledWith({ password: 'new password phrase' });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'others' });
     await service.signOut();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+  test('a password change still succeeds when ending other sessions fails', async () => {
+    const { auth, service } = setup();
+    auth.signOut.mockRejectedValueOnce(new TypeError('offline'));
+    await expect(service.updatePassword('new password phrase')).resolves.toBeUndefined();
   });
   test('distinguishes recovery links after PKCE exchange', async () => {
     const { auth, client } = setup();
