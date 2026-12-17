@@ -44,6 +44,10 @@ export default function Settings() {
       <Body>Signed in as {session?.user.email ?? 'your account'}</Body>
       <Button secondary title="Sign out of this device" busy={busy} onPress={() => { void signOut(); }} />
     </Card>
+    <Card><Section title="Help us improve Wedflow" />
+      <Body>Found something confusing, or wish Wedflow did something it does not? Tell us. It takes a minute.</Body>
+      <Button title="Send feedback" onPress={() => router.push({ pathname: '/feedback', params: { from: '/settings' } })} />
+    </Card>
     <Card><Section title="About Wedflow" />
       <Body>Wedflow helps your families plan one wedding together: a suggested task plan, every ceremony on one timeline, and shared or private family spaces.</Body>
       <Body>Coming later: shopping lists and budget tracking, reminders, and automatic rescheduling.</Body>

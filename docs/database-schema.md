@@ -202,3 +202,21 @@ The approved Berry & Marigold implementation requires no schema, policy or data 
 ## November 6 — family invitation links and collaboration
 
 No schema/migration or permission changes. Existing wf_invite, wf_accept_invite, wf_revoke_invite and wf_change_member remain authoritative. Seven-day expiry, email binding, idempotent acceptance, last-admin safeguards and RLS isolation are preserved. Link fragments are a new presentation of the existing invitation token, not a new authorization mechanism.
+
+## December 17 — in-app feedback (migration 202612170001_app_feedback)
+
+New table `app_feedback` stores feedback from signed-in users: category
+(idea/problem/praise/other), optional 1-5 rating, message (3-2000 chars), the
+screen it was sent from, platform, app version, whether the sender agreed to be
+contacted, and the sender's user id (set to null if the account is deleted). No
+wedding data, device identifiers or IP addresses. RLS is on and every app role
+is revoked, so nobody can read feedback through the app; the only write path is
+`wf_submit_feedback`, which requires sign-in and allows one message per 15
+seconds and 20 per day per user. Read it in the Supabase dashboard (SQL editor):
+
+    select f.created_at, f.kind, f.rating, f.message, f.screen, f.platform,
+           f.app_version, case when f.contact_ok then u.email end as contact
+    from public.app_feedback f left join auth.users u on u.id = f.user_id
+    order by f.created_at desc;
+
+Tests: supabase/tests/feedback.sql (rolled back like the other fixtures).

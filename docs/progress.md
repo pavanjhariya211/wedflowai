@@ -321,3 +321,14 @@ with matching checksums. The collaboration browser walkthrough passed against
 those deployed assets at 390px and 1440px, with simulated Auth/data responses and
 no external messages. Real hosted multi-user acceptance remains unverified due
 to the rejected management credential; public Auth readiness passes.
+
+## December 17 — in-app feedback
+
+Signed-in users can send feedback from a Feedback button in the header (every
+screen) or the "Help us improve Wedflow" card in Settings. The form records a
+category, optional usefulness rating, message and contact consent, plus the
+screen, platform and app version. Verified: unit tests, type check, lint, the
+SQL fixtures against a local PostgreSQL 16 with a stubbed auth schema, and a
+browser walkthrough at 390px and 1280px with simulated Supabase. Not verified:
+the migration against the hosted project (it is not applied yet; until it is,
+the form shows "Feedback is not switched on yet").
