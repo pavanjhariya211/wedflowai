@@ -53,10 +53,7 @@ jobs:
           fi
       - name: Build release APK
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # KEYSTORE_PASSWORD, KEY_PASSWORD and KEY_ALIAS come from the signing step (cleaned, masked).
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Show the APK signing certificate
         run: |
