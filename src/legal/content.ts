@@ -17,7 +17,7 @@ export const privacySummary = [
 
 export const privacy: LegalSection[] = [
  { id: 'who', title: 'Who we are', paragraphs: [
-  `Wedflow is a wedding planning app run by ${o.legalName} ("Wedflow", "we", "us"), ${o.address}. For your personal data, we are the Data Fiduciary under India's Digital Personal Data Protection Act, 2023 (DPDP Act).`,
+  `Wedflow is a wedding planning app run by ${o.legalName} ("Wedflow", "we", "us"), based in ${o.location}. For your personal data, we are the Data Fiduciary under India's Digital Personal Data Protection Act, 2023 (DPDP Act).`,
   `Questions or requests: ${o.contactEmail}. Grievances: ${contact}.`,
  ] },
  { id: 'collect', title: 'What we collect', paragraphs: ['We only collect what you or your family members type into Wedflow, and what is needed to keep your account working and safe.'], bullets: [
@@ -77,7 +77,7 @@ export const privacy: LegalSection[] = [
 
 export const terms: LegalSection[] = [
  { id: 'agreement', title: 'Agreement', paragraphs: [
-  `These Terms are an agreement between you and ${o.legalName}, ${o.address}. By creating an account or using Wedflow you agree to them and to our Privacy Policy. If you do not agree, do not use Wedflow.`,
+  `These Terms are an agreement between you and ${o.legalName}, based in ${o.location}. By creating an account or using Wedflow you agree to them and to our Privacy Policy. If you do not agree, do not use Wedflow.`,
  ] },
  { id: 'eligibility', title: 'Who can use Wedflow', paragraphs: [
   `You must be ${MINIMUM_AGE} or older and able to enter a binding contract under Indian law. You are responsible for your account and for keeping your password private. Tell us at once if you think someone else has used it.`,
@@ -103,7 +103,7 @@ export const terms: LegalSection[] = [
   'To the extent the law allows, we are not liable for indirect or consequential losses, such as missed bookings, vendor costs or lost opportunities, and our total liability to you is limited to ₹1,000. Nothing here limits rights you have under the Consumer Protection Act, 2019 or other law that cannot be excluded.',
  ] },
  { id: 'grievance', title: 'Complaints and Grievance Officer', paragraphs: [
-  `For complaints about content, these Terms or your data, contact ${contact}, ${o.address}. We acknowledge complaints within 24 hours and resolve them within 15 days.`,
+  `For complaints about content, these Terms or your data, contact ${contact}. Legal notices can be sent to the same email. We acknowledge complaints within 24 hours and resolve them within 15 days.`,
  ] },
  { id: 'law', title: 'Law and disputes', paragraphs: [
   `These Terms are governed by the laws of India. Courts at ${o.courtsCity} have jurisdiction, subject to any right you have to approach a consumer forum near you.`,
