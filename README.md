@@ -97,8 +97,10 @@ artifacts in a writable cache.
 
 All development can run in this cloud workspace. Supabase administration uses the
 secure `SUPABASE_ACCESS_TOKEN` binding; browser OAuth/local Codex are unnecessary.
-The supplied helpers are pinned to the selected development project. Never run
-them against a production project.
+The helpers have no default project: set `SUPABASE_PROJECT_REF` (or
+`EXPO_PUBLIC_SUPABASE_URL`). They refuse the live project
+`kyoabyflvstsvvenmcot` unless you pass `--allow-production`. See
+[dev database setup](docs/dev-database.md) for creating a separate dev project.
 
 ```sh
 # Test migration changes and RLS fixtures in a rolled-back transaction:

@@ -8,13 +8,23 @@ const schema = {
   functions: { type: 'array', maxItems: 10, items: { type: 'string', maxLength: 60 } }, travelNeeded: { type: ['boolean','null'] },
  },
 };
+const PRODUCTION_ORIGIN = 'https://wedflowai.netlify.app';
+// Deploy Preview / branch deploy hosts, e.g. https://deploy-preview-12--wedflowai.netlify.app.
+const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+--wedflowai\.netlify\.app$/;
+// Any hosted Supabase project origin. The project itself comes from env, so the
+// production site uses the live project and previews use the dev project.
+const SUPABASE_ORIGIN = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
+// Previews are only trusted when WF_ALLOW_PREVIEW_ORIGINS=true, which is set for
+// the Deploy Previews / Branch deploys contexts only. Production never sets it.
+const originAllowed = (origin: string, env: Record<string, string | undefined>) =>
+ origin === PRODUCTION_ORIGIN || (env.WF_ALLOW_PREVIEW_ORIGINS === 'true' && PREVIEW_ORIGIN.test(origin));
 const reply = (status: number, code: string, facts?: unknown) => Response.json(facts ? { source: 'ai', facts } : { code },
  { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function handleIntake(request: Request, env: Record<string, string | undefined>, send: typeof fetch = fetch): Promise<Response> {
  if (request.method !== 'POST') return reply(405,'method_not_allowed');
  const origin = request.headers.get('origin');
- if (origin && origin !== 'https://wedflowai.netlify.app') return reply(403,'origin_not_allowed');
+ if (origin && !originAllowed(origin, env)) return reply(403,'origin_not_allowed');
  const token = request.headers.get('authorization');
  if (!token?.startsWith('Bearer ') || token.length > 10000) return reply(401,'sign_in_required');
  if (!request.headers.get('content-type')?.includes('application/json')) return reply(415,'json_required');
@@ -28,7 +38,7 @@ export async function handleIntake(request: Request, env: Record<string, string 
    typeof body.wedding !== 'string' || typeof body.workspace !== 'string' ||
    !uuid.test(body.wedding) || !uuid.test(body.workspace)) return reply(400,'invalid_intake');
   const base = env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/$/,''); const key = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!base || new URL(base).origin !== 'https://kyoabyflvstsvvenmcot.supabase.co' || !key) return reply(503,'planner_not_configured');
+  if (!base || !SUPABASE_ORIGIN.test(new URL(base).origin) || !key) return reply(503,'planner_not_configured');
   const headers = { apikey: key, Authorization: token, 'Content-Type': 'application/json' };
   const user = await send(`${base}/auth/v1/user`, { headers, signal: AbortSignal.timeout(10000) });
   if (!user.ok) return reply(401,'sign_in_required');

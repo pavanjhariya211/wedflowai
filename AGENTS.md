@@ -31,3 +31,5 @@ smoke: python scripts/smoke-wedding-api.py (temporary accounts and cleanup).
 Apply reviewed development migrations with python scripts/database.py --apply;
 never edit an applied migration or automatically deploy schema in setup scripts.
 SUPABASE_ACCESS_TOKEN is backend/cloud-only. Never bundle it or a service key.
+DB scripts take their target from SUPABASE_PROJECT_REF / EXPO_PUBLIC_SUPABASE_URL
+and refuse the live project without --allow-production. See docs/dev-database.md.

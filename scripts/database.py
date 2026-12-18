@@ -11,8 +11,10 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
+from supabase_target import ALLOW_PRODUCTION_FLAG, resolve_project
+
 ROOT = Path(__file__).resolve().parent.parent
-PROJECT = 'kyoabyflvstsvvenmcot'
+PROJECT = None  # set in main() from env; there is deliberately no default
 
 
 def query(sql):
@@ -38,9 +40,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--test', action='store_true')
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument(ALLOW_PRODUCTION_FLAG, dest='allow_production', action='store_true',
+                        help='Required to touch the live production project. Never use for dev work.')
     args = parser.parse_args()
     if args.test == args.apply:
         parser.error('Choose exactly one of --test or --apply')
+    global PROJECT
+    PROJECT = resolve_project(args.allow_production)
     files = sorted((ROOT / 'supabase/migrations').glob('*.sql'))
     state = query("select to_regclass('public.wf_migrations') is not null as ledger, to_regclass('public.weddings') is not null as domain")
     if state[0]['domain'] and not state[0]['ledger']:

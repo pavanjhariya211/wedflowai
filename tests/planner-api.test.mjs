@@ -44,6 +44,17 @@ test('provider failures expose a safe category without returning raw provider de
  }
 });
 
+test('deploy preview origins are only trusted when the preview flag is set; any hosted Supabase project is accepted',async()=>{
+ const preview='https://deploy-preview-12--wedflowai.netlify.app';
+ const q=queue([]);assert.equal((await handleIntake(request(body,{origin:preview}),env,q.send)).status,403);assert.equal(q.calls.length,0);
+ for(const bad of ['https://deploy-preview-12--evil.netlify.app','https://x--wedflowai.netlify.app.evil.com']){
+  const q2=queue([]);assert.equal((await handleIntake(request(body,{origin:bad}),{...env,WF_ALLOW_PREVIEW_ORIGINS:'true'},q2.send)).status,403);
+ }
+ const dev={...env,EXPO_PUBLIC_SUPABASE_URL:'https://abcdefghijklmnopqrst.supabase.co',WF_ALLOW_PREVIEW_ORIGINS:'true',OPENAI_API_KEY:undefined};
+ const q3=queue([Response.json({id:'user'})]);const response=await handleIntake(request(body,{origin:preview}),dev,q3.send);
+ assert.equal(response.status,503);assert.equal((await response.json()).code,'ai_not_configured');assert.equal(q3.calls[0][0],'https://abcdefghijklmnopqrst.supabase.co/auth/v1/user');
+ const q4=queue([]);assert.equal((await handleIntake(request(),{...env,EXPO_PUBLIC_SUPABASE_URL:'https://evil.example.com'},q4.send)).status,503);assert.equal(q4.calls.length,0);
+});
 test('network failures and quota outages report upstream trouble, not a bad request or denied access',async()=>{
  const failing={calls:[],send:async()=>{throw new TypeError('network down');}};
  const r=await handleIntake(request(),env,failing.send);assert.equal(r.status,502);assert.equal((await r.json()).code,'upstream_unavailable');
