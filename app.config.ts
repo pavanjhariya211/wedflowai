@@ -10,5 +10,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (key && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
     throw new Error('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY must contain only a Supabase publishable client key. Never bundle secret or service-role keys.');
   }
-  return { ...config, name: config.name ?? 'Wedflow', slug: config.slug ?? 'wedflowai' };
+  // CI passes the run number so each APK can install over the previous one.
+  const versionCode = Number(process.env.ANDROID_VERSION_CODE) || config.android?.versionCode;
+  return { ...config, name: config.name ?? 'Wedflow', slug: config.slug ?? 'wedflowai', android: { ...config.android, versionCode } };
 };

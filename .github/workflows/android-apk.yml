@@ -1,0 +1,88 @@
+name: Android APK
+# Builds an installable APK, starts it on an Android emulator as a smoke test,
+# and keeps the latest build on a draft release named "android-latest"
+# (drafts are visible only to people with write access to the repository).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-sw9jjx]
+    paths-ignore: ['docs/**', '**/*.md', 'supabase/**']
+permissions:
+  contents: write
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      # Public client values (they also ship in the live web bundle). Never put secret keys here.
+      EXPO_PUBLIC_SUPABASE_URL: https://kyoabyflvstsvvenmcot.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_GEklVp0oG3eNO3Yud-8XvQ_aDx4O1F2
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install --clean
+      - name: Signing key (optional)
+        # With ANDROID_KEYSTORE_BASE64 + passwords set as repository secrets, the APK is signed
+        # with the permanent release key. Without them it is signed with a throwaway debug key.
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
+            node scripts/android/use-release-signing.mjs android/app/build.gradle
+            echo "SIGNED_WITH=release" >> "$GITHUB_ENV"
+          else
+            echo "SIGNED_WITH=debug" >> "$GITHUB_ENV"
+          fi
+      - name: Build release APK
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+      - run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/wedflow.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wedflow-apk
+          path: out/wedflow.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Smoke test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash scripts/android/smoke-test.sh out
+      - name: Publish to draft release
+        if: always() && hashFiles('out/wedflow.apk') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --draft --title "Wedflow Android (latest build)" --notes "Built automatically. See docs/android.md."
+          gh release upload android-latest out/* --clobber
+          gh release edit android-latest --draft --notes "Latest build from ${GITHUB_REF_NAME}@${GITHUB_SHA::7}, versionCode ${ANDROID_VERSION_CODE}, signed with the ${SIGNED_WITH} key. See docs/android.md."

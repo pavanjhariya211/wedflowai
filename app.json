@@ -16,7 +16,12 @@
     },
     "android": {
       "predictiveBackGestureEnabled": true,
-      "package": "com.wedflowai.app"
+      "package": "com.wedflowai.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#9B1C2E"
+      },
+      "versionCode": 1
     },
     "plugins": [
       "expo-router",
@@ -36,6 +41,7 @@
     "web": {
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "icon": "./assets/images/icon.png"
   }
 }
