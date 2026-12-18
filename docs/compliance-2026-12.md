@@ -36,7 +36,7 @@ Migration `202612180001_data_rights.sql`, tests in `supabase/tests/data_rights.s
 ## Operator details
 
 In `src/legal/details.ts`, supplied by the founder on 17 Dec 2026: operator Pavan Jhariya,
-address for notices in Dewas (Madhya Pradesh), Grievance Officer Pavan Jhariya, courts at
+location Dewas, Madhya Pradesh (no street address, at the founder's request on 18 Dec), Grievance Officer Pavan Jhariya, courts at
 Dewas, contact and grievance email airefrd@gmail.com ("for now"; must stay an inbox the
 founder reads). Any value written as «…» is shown highlighted as a placeholder.
 

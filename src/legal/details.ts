@@ -6,8 +6,9 @@ export const PLACEHOLDER = /«[^»]+»/;
 export const operator = {
  // Legal name of the person or company that runs Wedflow (for example "Pavan X, sole proprietor" or "Wedflow Pvt Ltd").
  legalName: 'Pavan Jhariya',
- // Postal address for legal notices, in India.
- address: '33 Om Sai Vihar, Dewas, Madhya Pradesh, India',
+ // Where the operator is based. City and state only: the founder asked (18 Dec 2026) not to
+ // publish a street address. Email is the contact method for notices and grievances.
+ location: 'Dewas, Madhya Pradesh, India',
  // Inbox that answers privacy and support questions.
  contactEmail: 'airefrd@gmail.com',
  // Grievance Officer under the IT Rules 2021, also the contact for DPDP Act requests.
