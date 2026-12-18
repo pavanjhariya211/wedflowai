@@ -332,3 +332,15 @@ SQL fixtures against a local PostgreSQL 16 with a stubbed auth schema, and a
 browser walkthrough at 390px and 1280px with simulated Supabase. Not verified:
 the migration against the hosted project (it is not applied yet; until it is,
 the form shows "Feedback is not switched on yet").
+
+## Google Play readiness (18 Dec 2026, PR #20 and follow-up)
+
+The Android workflow now also builds a signed `wedflow.aab` (targetSdk 36) for Google Play.
+Email links and invitations use verified https App Links on wedflowai.netlify.app
+(`public/.well-known/assetlinks.json`); the web callback offers an "Open the Wedflow app"
+hand-off on Android. Unused permissions are blocked. A public `/delete-account` page serves as
+Play's account deletion URL. Store listing, Data safety and content rating answers, the
+closed-test plan and the custom SMTP setup are in `docs/play-store.md`. External blockers:
+Play developer account, custom SMTP credentials (Supabase's default sender only mails team
+members), Play's app signing SHA-256 in assetlinks.json after the first upload, 12 testers for
+14 days. Not verified: an email link tapped on a real phone (redirect hand-off from Chrome).
