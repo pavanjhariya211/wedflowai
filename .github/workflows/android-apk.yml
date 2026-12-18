@@ -33,6 +33,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install --clean
       - name: Signing key (optional)
@@ -46,7 +47,7 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
-            node scripts/android/use-release-signing.mjs android/app/build.gradle
+            node scripts/apk/use-release-signing.mjs android/app/build.gradle
             echo "SIGNED_WITH=release" >> "$GITHUB_ENV"
           else
             echo "SIGNED_WITH=debug" >> "$GITHUB_ENV"
@@ -77,7 +78,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash scripts/android/smoke-test.sh out
+          script: bash scripts/apk/smoke-test.sh out
       - name: Publish to draft release
         if: always() && hashFiles('out/wedflow.apk') != ''
         env:
