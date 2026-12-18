@@ -84,5 +84,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --draft --title "Wedflow Android (latest build)" --notes "Built automatically. See docs/android.md."
+          find out -type f -empty -delete   # gh refuses empty files (e.g. no errors found)
+          gh release upload android-latest out/wedflow.apk --clobber
           gh release upload android-latest out/* --clobber
           gh release edit android-latest --draft --notes "Latest build from ${GITHUB_REF_NAME}@${GITHUB_SHA::7}, versionCode ${ANDROID_VERSION_CODE}, signed with the ${SIGNED_WITH} key. See docs/android.md."
