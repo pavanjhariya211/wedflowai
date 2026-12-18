@@ -45,7 +45,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
+            bash scripts/apk/decode-keystore.sh android/app/release.keystore
             node scripts/apk/use-release-signing.mjs android/app/build.gradle
             echo "SIGNED_WITH=release" >> "$GITHUB_ENV"
           else
@@ -58,6 +58,10 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+      - name: Show the APK signing certificate
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -E "DN|SHA-256"
       - run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/wedflow.apk
