@@ -14,6 +14,8 @@ export function friendlyAuthError(error: unknown): string {
     case 'otp_expired':
     case 'flow_state_expired':
     case 'flow_state_not_found': return 'This link has expired or was opened on a different device. Request a new link in the app.';
+    case 'email_address_not_authorized':
+    case 'over_email_send_rate_limit_exceeded': return 'We could not send the email just now. Please try again in a little while.';
     case 'signup_disabled': return 'New registrations are currently unavailable.';
     default: return 'This request could not be completed. Please try again.';
   }

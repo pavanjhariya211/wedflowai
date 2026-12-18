@@ -112,3 +112,28 @@ export const terms: LegalSection[] = [
   'We may update these Terms. We will update the date on this page and, for important changes, tell you in the app. Continuing to use Wedflow after that means you accept the new Terms.',
  ] },
 ];
+
+// Public page Google Play links to as the app's account deletion URL. It must work without the
+// app and without signing in, name the app and operator, and say what is deleted and kept.
+export const deletionIntro = `How to delete your Wedflow account and data. Wedflow is run by ${o.legalName}.`;
+export const accountDeletion: LegalSection[] = [
+ { id: 'in-app', title: 'Delete your account in the app', paragraphs: ['This is the quickest way, and it takes effect straight away.'], bullets: [
+  'Open Wedflow on your phone or at wedflowai.netlify.app and sign in.',
+  'Tap the gear icon at the top to open Settings.',
+  'Optional: tap "Download my data" first to keep a copy of your plans.',
+  'Tap "Delete my account" and confirm.',
+ ] },
+ { id: 'by-email', title: 'Or ask us by email', paragraphs: [
+  `If you cannot sign in, write to ${o.contactEmail} from the email address on your account, with the subject "Delete my Wedflow account". We confirm within 72 hours and delete the account within 15 days.`,
+ ] },
+ { id: 'what', title: 'What is deleted', paragraphs: [], bullets: [
+  'Your sign-in (email and password), your name and profile, your consent record.',
+  'Your personal tasks, the feedback you sent, and invitations sent to your email address.',
+  'Any wedding that nobody else uses, in full: ceremonies, tasks, notes and invitations.',
+ ] },
+ { id: 'kept', title: 'What is kept, and for how long', paragraphs: [], bullets: [
+  'In a wedding other family members still use, the shared plan stays for them. Shared tasks you owned move to another member, and records of who made a change no longer point to you.',
+  'AI fair-use records are deleted within 2 days. Server logs kept by our hosting providers are deleted on their normal schedules, usually within 30 days.',
+  'You can also delete single tasks or a whole wedding you run without deleting your account, from the app.',
+ ] },
+];
