@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wedflowai.app",
+      "sha256_cert_fingerprints": [
+        "1F:14:FB:16:CD:2F:B5:E4:8B:E0:A7:FD:4C:01:7C:4D:57:2A:B3:DF:EC:E2:2F:CB:65:9E:1F:5D:C3:6C:BA:59"
+      ]
+    }
+  }
+]

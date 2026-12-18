@@ -43,6 +43,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Android checks this file to let the Wedflow app open sign-in and invitation links.
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=300"
+
 [[headers]]
   for = "/index.html"
   [headers.values]

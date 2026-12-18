@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
-import * as Linking from 'expo-linking';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { createAuthService } from './service';
+import { authRedirectUrl } from './redirect';
 
 type AuthContextValue = {
   session: Session | null;
@@ -22,7 +22,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(Boolean(supabase));
   const [startupError, setStartupError] = useState(false);
   const [recovery, setRecovery] = useState(false);
-  const service = useMemo(() => supabase ? createAuthService(supabase, Linking.createURL('auth/callback')) : null, []);
+  const service = useMemo(() => supabase ? createAuthService(supabase, authRedirectUrl()) : null, []);
   const retrySession = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);

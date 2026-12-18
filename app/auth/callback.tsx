@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { exchangeAuthCallback } from '../../src/auth/callback';
 import { friendlyAuthError } from '../../src/auth/errors';
+import { appHandoffUrl, isAndroidBrowser } from '../../src/auth/redirect';
 import { Button, Heading, Loading, Notice, Screen } from '../../src/components/ui';
 import { supabase } from '../../src/lib/supabase';
 
@@ -31,7 +32,12 @@ export default function Callback() {
     const timeout = setTimeout(() => setFailure('No usable authentication link was received. Request a fresh link in the app.'), 20000);
     return () => clearTimeout(timeout);
   }, []);
-  if (failure) return <Screen><Heading title="Let’s try a fresh link." /><Notice error>{failure}</Notice>
-    <Button title="Continue" onPress={() => router.replace('/')} /></Screen>;
+  // A link opened in an Android phone browser instead of the app: offer to finish in the app.
+  const handoff = failure && url && isAndroidBrowser() ? appHandoffUrl(url) : null;
+  if (failure) return <Screen><Heading title={handoff ? 'Finish in the Wedflow app.' : 'Let’s try a fresh link.'} />
+    {handoff ? <Notice>This link opened in your browser. If you started in the Wedflow app on this phone, open the app to finish. If this was a sign-up link, your email is already confirmed, so you can also sign in with your password.</Notice>
+      : <Notice error>{failure}</Notice>}
+    {handoff ? <Button title="Open the Wedflow app" onPress={() => { void Linking.openURL(handoff); }} /> : null}
+    <Button secondary={Boolean(handoff)} title="Continue" onPress={() => router.replace('/')} /></Screen>;
   return <Loading message="Verifying your secure link…" />;
 }

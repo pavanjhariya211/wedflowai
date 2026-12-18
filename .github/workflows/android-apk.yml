@@ -1,5 +1,5 @@
 name: Android APK
-# Builds an installable APK, starts it on an Android emulator as a smoke test,
+# Builds an installable APK and a Google Play app bundle (.aab), starts it on an Android emulator as a smoke test,
 # and keeps the latest build on a draft release named "android-latest"
 # (drafts are visible only to people with write access to the repository).
 on:
@@ -51,22 +51,31 @@ jobs:
           else
             echo "SIGNED_WITH=debug" >> "$GITHUB_ENV"
           fi
-      - name: Build release APK
+      - name: Build release APK and app bundle
         working-directory: android
         # KEYSTORE_PASSWORD, KEY_PASSWORD and KEY_ALIAS come from the signing step (cleaned, masked).
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+        # The .aab is what Google Play accepts; Play then builds per-device APKs from it.
+        run: ./gradlew assembleRelease bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Show the APK signing certificate
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -E "DN|SHA-256"
+          echo "App bundle signer:"
+          keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep -E "Owner|SHA256"
+          aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^package|targetSdk|uses-permission" | tee out-permissions.txt
       - run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/wedflow.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/wedflow.aab
+          mv out-permissions.txt out/manifest-summary.txt
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
           name: wedflow-apk
-          path: out/wedflow.apk
+          path: |
+            out/wedflow.apk
+            out/wedflow.aab
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -15,7 +15,7 @@ function Navigation() {
   if (startupError) return <Screen><Heading title="Let’s reconnect." /><Notice error>Your saved session could not be restored. Please retry.</Notice>
     <Button title="Retry" onPress={() => { void retrySession(); }} /></Screen>;
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-    <Stack.Screen name="index" /><Stack.Screen name="demo" /><Stack.Screen name="privacy" /><Stack.Screen name="terms" />
+    <Stack.Screen name="index" /><Stack.Screen name="demo" /><Stack.Screen name="privacy" /><Stack.Screen name="terms" /><Stack.Screen name="delete-account" />
     <Stack.Protected guard={!environment.ready}><Stack.Screen name="setup" /></Stack.Protected>
     <Stack.Protected guard={environment.ready}>
       <Stack.Screen name="auth/callback" /><Stack.Screen name="join" />
