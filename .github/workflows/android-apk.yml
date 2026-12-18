@@ -5,7 +5,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-sw9jjx]
+    branches: [main]
     paths-ignore: ['docs/**', '**/*.md', 'supabase/**']
 permissions:
   contents: write
